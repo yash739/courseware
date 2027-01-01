@@ -19,6 +19,16 @@ browsers. Wrapping the same code then gives each one a proper app. Keep the Mac 
   both read and write the files in FORMATS.md
 ```
 
+## The rule: no accounts, no storage
+
+Decided 1 January 2027: **we never run sign-in and never hold anyone's data.** Every feature has to pass that test.
+
+- Each person's notes and progress live on their device, or in a folder they own. Ours is only the code and the course list.
+- "People" are names on one device, as in the Mac app. They aren't accounts.
+- Moving between devices is the person's own cloud folder, or an exported file. Never our server.
+- There's no lost-data recovery, so the app has to make backing up easy and remind people to do it.
+- Study rooms connect people directly. PeerJS's free public service only introduces them; a room must fail politely without it.
+
 ## Why this can work without a server
 
 Tested from a made-up website address on 1 January 2027:
@@ -59,7 +69,7 @@ The reader uses Apple's MLX. Three ways round that, best first:
 
 1. **Your Mac does it.** Write on the tablet, and a Mac on the same network reads it and sends back the text. Private and free.
 2. **The same open models on Windows**, through another runtime. Needs a decent graphics card. Not tried.
-3. **A server of ours.** Works everywhere, but costs money and means people's notes leave their device. Last resort.
+3. **Leave it out** on devices that can't do it. A server of ours would break the rule above.
 
 ## Ideas worth stealing from each device
 
@@ -76,8 +86,9 @@ Start simple, and only add what's needed:
 
 1. **A shared folder.** Put the vault in iCloud, OneDrive or Syncthing. Works today for notes on computers.
 2. **Export and import.** One file with a person's progress and notes, for moving to another machine.
-3. **Accounts**, encrypted on the device before anything is sent, so the server can't read notes. This is the first thing that
-   costs money and brings duties: privacy rules, deletion requests, support.
+
+Accounts and a syncing server are ruled out (see the rule above). In a browser, storage can be cleared by the browser or the
+person, so the website must also save to a real folder where the browser allows it, and offer a backup file everywhere else.
 
 Progress merges by the rule in FORMATS.md. Notes changed in two places keep both copies, as the Mac app already does.
 
@@ -114,7 +125,6 @@ MIT's courses are under **CC BY-NC-SA 4.0**, which shapes the whole thing:
 4. **Mac for other people**: signed, so it opens without a warning.
 5. **iPad**, then iPhone.
 6. **Android TV**, with the tablet beside it.
-7. **Accounts and syncing**, only once people ask.
 
 Each step is useful by itself, so it's fine to stop after any of them.
 
