@@ -31,10 +31,11 @@ yet have flashcards, the calendar, themes, pen writing or handwriting reading. I
 machines, but no person has tried it on a PC yet. In PowerShell:
 
 ```powershell
-git clone https://github.com/yash739/courseware $HOME\courseware-code; powershell -ExecutionPolicy Bypass -File $HOME\courseware-code\install.ps1
+git clone -b windows-preview https://github.com/yash739/courseware $HOME\courseware-code; powershell -ExecutionPolicy Bypass -File $HOME\courseware-code\install.ps1
 ```
 
-It needs Git, the .NET 10 SDK and Python, all free, and offers to install whatever is missing.
+You need Git first (`winget install --id Git.Git -e`, then open PowerShell again). The installer offers to add the .NET 10 SDK and
+Python if they're missing. All free. The app offers updates as this preview branch moves on.
 
 ## More
 
