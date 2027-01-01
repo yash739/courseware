@@ -1,5 +1,7 @@
 import SwiftUI
 
+// The window's frame: the sidebar with its courses, and the page beside it.
+
 struct Root: View {
     @EnvironmentObject var lib: Library
     @EnvironmentObject var player: Player

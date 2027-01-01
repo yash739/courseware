@@ -2,6 +2,8 @@ import AVFoundation
 import PDFKit
 import SwiftUI
 
+// A lecture beside its slides, with the transcript, notes and pad below it.
+
 struct LessonView: View {
     @EnvironmentObject var lib: Library
     @EnvironmentObject var dl: Downloads

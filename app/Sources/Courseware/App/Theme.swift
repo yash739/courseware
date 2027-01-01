@@ -1,5 +1,7 @@
 import SwiftUI
 
+// Colours. Each theme is a handful of hex values; everything else follows from them.
+
 /// A look for the whole app. `System` follows the Mac's light or dark setting; the others bring their own.
 struct Theme: Identifiable, Equatable {
     let id, name: String, dark: Bool?, accentHex: UInt32?, pageHex, sideHex, panelHex: UInt32?

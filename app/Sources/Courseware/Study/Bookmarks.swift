@@ -1,5 +1,7 @@
 import SwiftUI
 
+// Moments in lectures and pages in documents that you've marked.
+
 struct Bookmark: Codable, Identifiable, Hashable {
     var id = UUID().uuidString
     var lesson: String

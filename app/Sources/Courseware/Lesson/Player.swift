@@ -2,6 +2,8 @@ import AVKit
 import SwiftUI
 import WebKit
 
+// Plays a lecture from a file or from YouTube, as if they were the same thing.
+
 /// The caption line being spoken. Only the caption and the transcript watch this, so the rest of the window stays still.
 @MainActor final class Spoken: ObservableObject { @Published var cue: Cue? }
 

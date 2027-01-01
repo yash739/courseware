@@ -2,6 +2,8 @@ import AVFoundation
 import PDFKit
 import SwiftUI
 
+// The transcript, which follows the lecture and can be clicked to jump.
+
 struct CaptionLine: View {
     @ObservedObject var spoken: Spoken
     var body: some View {  // fixed height, so the page never shifts between one line and two

@@ -3,6 +3,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
 
+// The rich-text editor: one web page, kept running and moved to whichever screen needs it.
+
 /// The rich text editor: one web view, kept warm and shared by the lesson and Notes screens.
 @MainActor final class Editor: NSObject, ObservableObject, WKScriptMessageHandler, WKNavigationDelegate {
     private struct Open {

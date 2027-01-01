@@ -1,6 +1,8 @@
 import Foundation
 import SwiftUI
 
+// The courses, your progress, and where you are in the app. All navigation goes through `route`.
+
 @MainActor final class Library: ObservableObject {
     nonisolated static let root = URL(
         fileURLWithPath: UserDefaults.standard.string(forKey: "root") ?? NSHomeDirectory() + "/Courseware")

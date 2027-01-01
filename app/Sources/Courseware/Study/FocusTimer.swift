@@ -1,5 +1,7 @@
 import SwiftUI
 
+// The focus timer at the foot of the sidebar.
+
 @MainActor final class Focus: ObservableObject {
     enum Phase: String { case idle, work, rest, over }  // over: work has finished and the break hasn't started
     @Published private(set) var phase = Phase.idle

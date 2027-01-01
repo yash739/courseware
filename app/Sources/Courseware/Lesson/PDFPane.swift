@@ -2,6 +2,8 @@ import AVFoundation
 import PDFKit
 import SwiftUI
 
+// Slides and other PDFs beside a lecture.
+
 private struct Loaded: @unchecked Sendable { let pdf: PDFDocument? }
 
 /// Lets the notes ask which page is showing.

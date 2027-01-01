@@ -1,6 +1,8 @@
 import AppKit
 import SwiftUI
 
+// Choosing who's studying, and adding people.
+
 /// Starts either the app itself, or first the question of who it's for.
 @main enum Start { static func main() { if People.ask { WhoApp.main() } else { CoursewareApp.main() } } }
 

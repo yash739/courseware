@@ -1,5 +1,7 @@
 import SwiftUI
 
+// The Get More Courses page.
+
 struct StoreView: View {
     @EnvironmentObject var lib: Library
     @EnvironmentObject var store: Store

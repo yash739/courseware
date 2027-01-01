@@ -2,6 +2,8 @@ import PDFKit
 import SwiftUI
 import UniformTypeIdentifiers
 
+// A note's typeset PDF, which keeps your place when it's made again.
+
 /// A PDF that stays where you were reading when a new version of it arrives.
 struct PaperPDF: NSViewRepresentable {
     let url: URL, version: Int

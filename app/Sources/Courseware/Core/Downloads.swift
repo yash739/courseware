@@ -1,6 +1,8 @@
 import Foundation
 import SwiftUI
 
+// Lecture recordings kept on this Mac.
+
 @MainActor final class Downloads: NSObject, ObservableObject, URLSessionDownloadDelegate {
     @Published var progress: [String: Double] = [:]  // file -> share done, while downloading
     @Published var failed: [String: String] = [:]

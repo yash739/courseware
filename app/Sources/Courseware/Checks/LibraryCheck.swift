@@ -2,6 +2,8 @@ import AVFoundation
 import PDFKit
 import SwiftUI
 
+// Opens every document and video in the library and reports what's broken or slow.
+
 /// `Courseware --check`: open every document and video the catalog lists and report anything broken.
 @MainActor func selfCheck() {
     Task { @MainActor in

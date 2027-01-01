@@ -1,5 +1,7 @@
 import SwiftUI
 
+// Full-text search, and its results: by course, then by lecture.
+
 /// Search results, grouped by lecture or document, best matches first.
 struct Results: View {
     @EnvironmentObject var lib: Library

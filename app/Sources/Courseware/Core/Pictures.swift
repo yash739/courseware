@@ -1,6 +1,8 @@
 import AVFoundation
 import SwiftUI
 
+// Course pictures and video stills, loaded off the main thread and kept.
+
 /// Pictures for Home, read off the main thread at the size they're shown and kept in memory.
 enum Art {
     nonisolated(unsafe) private static let cache = NSCache<NSString, CGImage>()

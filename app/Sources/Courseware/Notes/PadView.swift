@@ -1,6 +1,8 @@
 import AppKit
 import SwiftUI
 
+// The writing pad: pages you can write on with a tablet, trackpad or mouse.
+
 /// One page you can write on.
 final class PadPage: NSView {
     let doc: InkDoc, index: Int

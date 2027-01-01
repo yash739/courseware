@@ -2,6 +2,8 @@ import PDFKit
 import SwiftUI
 import UniformTypeIdentifiers
 
+// A plain editor for LaTeX and Markdown source.
+
 /// A plain code editor for LaTeX or Markdown: no smart quotes or autocorrect, with commands and maths picked out in colour.
 struct TexEditor: NSViewRepresentable {
     @Binding var text: String

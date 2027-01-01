@@ -3,6 +3,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
 
+// The note beside a lecture or document.
+
 /// Notes beside a lecture or a document.
 struct LessonNotes: View {
     @EnvironmentObject var lib: Library

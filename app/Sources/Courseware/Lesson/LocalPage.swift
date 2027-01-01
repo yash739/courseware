@@ -2,6 +2,8 @@ import AVKit
 import SwiftUI
 import WebKit
 
+// MIT's own web pages, read from disk.
+
 /// MIT's own pages from the package, offline. Links that leave the package open in the browser.
 struct LocalPage: NSViewRepresentable {
     let url: URL, scope: URL

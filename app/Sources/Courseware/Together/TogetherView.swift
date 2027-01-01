@@ -3,6 +3,8 @@ import ContactsUI
 import SwiftUI
 import WebKit
 
+// The Study Together page.
+
 struct TogetherView: View {
     @EnvironmentObject var lib: Library
     @EnvironmentObject var room: Room

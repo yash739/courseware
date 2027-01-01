@@ -1,5 +1,7 @@
 import SwiftUI
 
+// The top row every page shares: title, switches, buttons and the page's own search.
+
 /// The same backdrop over the strip under the top bar, lined up exactly, so scrolled content never shows through the title.
 struct BarCover: View {
     var body: some View {

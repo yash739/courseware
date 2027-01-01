@@ -1,5 +1,7 @@
 import SwiftUI
 
+// A course's page: its lessons, its notes and its downloads.
+
 struct CourseView: View {
     @EnvironmentObject var lib: Library
     @EnvironmentObject var store: Store

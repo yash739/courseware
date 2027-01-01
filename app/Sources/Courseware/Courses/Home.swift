@@ -1,6 +1,8 @@
 import AVFoundation
 import SwiftUI
 
+// Home: carry on where you stopped, this week, and your courses.
+
 struct Home: View {
     @EnvironmentObject var lib: Library
     @EnvironmentObject var vault: Vault

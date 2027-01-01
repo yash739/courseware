@@ -1,5 +1,7 @@
 import SwiftUI
 
+// How other courses look and answer while you focus on one.
+
 /// How a locked course looks: faded, with a padlock.
 struct Shut: ViewModifier {
     let on, corner: Bool

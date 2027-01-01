@@ -1,5 +1,7 @@
 import SwiftUI
 
+// macOS puts the top row in a window of its own in full screen. This makes that window match the rest.
+
 /// In full screen macOS moves the top bar into a window of its own, with a grey background that ignores the theme. This clears
 /// that background, so what's under the bar shows through just as it does in a normal window.
 @MainActor enum FullBar {

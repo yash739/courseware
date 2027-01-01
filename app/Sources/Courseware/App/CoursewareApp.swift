@@ -1,5 +1,7 @@
 import SwiftUI
 
+// The app itself: the objects that live as long as the window, the menus, and what happens on opening and quitting.
+
 struct CoursewareApp: App {
     @StateObject private var lib = Library()
     @StateObject private var dl = Downloads()

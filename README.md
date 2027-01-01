@@ -1,45 +1,55 @@
 # Courseware
 
-A Mac app for studying MIT OpenCourseWare courses, stored on this Mac.
+Study MIT OpenCourseWare offline: lectures beside their slides, with notes, flashcards, a calendar and a focus timer.
+It runs on a Mac today, and is laid out so it can move to other platforms.
 
-Open **Courseware** from `~/Applications`.
+- **Using it:** open **Courseware** from `~/Applications`. The shortcuts are below.
+- **How it's built:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- **Every file it reads and writes:** [docs/FORMATS.md](docs/FORMATS.md)
+- **Taking it to Windows, the web, tablets, phones and TVs:** [docs/PORTING.md](docs/PORTING.md)
 
-| Shortcut | Does |
+## Shortcuts
+
+| Keys | What they do |
 |---|---|
 | ⌘K | Play or pause |
 | ⌘J, ⌘L | Back or forward 10 seconds |
-| ⌘[, ⌘] | Back or forward, as in a browser |
+| ⌘[, ⌘], or a two-finger swipe | Back or forward through pages |
 | ⌥⌘←, ⌥⌘→ | Previous or next lesson |
 | ⌘T | Add the lecture's time to your notes |
+| ⌘B, ⇧⌘K | Bookmark this moment, or make a flashcard from it |
 | ⌘R | Recompile the note you're editing |
+| ⇧⌘M | Write on the PDF you're looking at |
 | ⌘+, ⌘-, ⌘0 | Larger text, smaller text, actual size |
-| Two-finger swipe | Back or forward |
-| ⇧⌘M | Write on the PDF you're looking at, a note's own included |
-| ⌘1, ⇧⌘C, ⇧⌘N, ⇧⌘H, ⇧⌘G | Home, Calendar, Notes, New Handwritten Note, Study Together |
+| ⌘1, ⇧⌘C, ⇧⌘N, ⇧⌘H, ⇧⌘G | Home, Calendar, Notes, new handwritten note, Study Together |
 | ⌥⌘P | Present: only the lecture and slides, for sharing on a call |
-| ⌘B | Bookmark this moment |
-| ⇧⌘K | New flashcard, linked to the lecture |
-| ⇧⌘F, ⇧⌘P, ⇧⌘B | Flashcards & Formulas, Problem Sets & Exams, Bookmarks |
-| ⇧⌘M | Get More Courses |
-| ⌘, | Theme |
+
+## Building
+
+You need a Mac with Apple silicon, macOS 26 and Xcode, plus `brew install tectonic poppler node`.
+
+```bash
+app/build.sh                     # builds, and installs to ~/Applications
+app/build.sh test                # builds "Courseware Test", which has its own settings
+app/checks/run.sh                # the tests: no window, no sound, throwaway data
+app/checks/run.sh pictures       # photographs every kind of page, to look at a design
+tools/handwriting/setup.sh       # once: downloads what reads handwriting and PDFs (2.8 GB)
+```
 
 ## What's where
 
-- `library/`: MIT's offline packages, with the lecture videos in each course's `static_resources/`
-- `downloads/`: the original zip files from ocw.mit.edu
-- `catalog.json`, `search.json`: made from the packages by `tools/build_catalog.py`
-- `tools/get_videos.py`: downloads any missing lecture videos (safe to run again)
-- Every note is one kind of thing, whether typed, handwritten or uploaded. A note made from pages has its own folder with the text (`.md`, or `.tex` and `.pdf`), `pictures/`, pad ink (`.ink`) and the original pages. `.coursenote` files are notes shared between people; each is checked before anything is added.
-- Writing pad: pen strokes from a tablet, trackpad or mouse are kept in the note's folder as `.ink`, with a PDF of the pages. Ink on MIT's PDFs is in `Courseware Notes/Marked PDFs/`; the PDFs themselves are never changed. ⇧⌘M marks up the document you're on; P, H and E pick pen, highlighter and eraser.
-- `tools/handwriting/`: reads pages on this Mac: PP-DocLayoutV3 finds the layout and pictures, GLM-OCR reads, Tectonic makes PDFs, Pandoc converts. `transcribe2.py` does the work; `setup.sh` downloads it all again (about 2.8 GB) if it's ever lost.
-- `Courseware Notes/`: your notes, as Markdown. This folder is also an Obsidian vault. Flashcards and formulas are in its `Flashcards/` folder, one file per course: a `## Front` heading with the back below it.
-- `tools/add_course.py`: adds or removes a course (what Get More Courses runs)
-- `app/`: the app's source; `app/editor/` holds the notes editor and study room code. `app/build.sh` builds and installs it; `app/build.sh test` makes a separate test copy.
+| Folder | What it is | In git? |
+|---|---|---|
+| `app/` | The Mac app, the web pages inside it, and its tests | yes |
+| `tools/` | Python: adds courses, builds the catalog, reads pages | yes, except what `setup.sh` downloads |
+| `docs/` | How it all works | yes |
+| `library/`, `downloads/`, `catalog.json`, `search.json` | MIT's courses, and what's worked out from them | no |
+| `Courseware Notes/` | Your notes, which are also an Obsidian vault | no, they're yours |
+| `People/`, `Shared Notes/` | Other people's spaces, and notes put out for everyone | no |
 
-Progress, bookmarks, card schedules and your study plan are in `~/Library/Application Support/Courseware/progress.json`.
+Your progress is in `~/Library/Application Support/Courseware/progress.json`.
 
-To check every PDF and video opens:
+## Credit
 
-    ~/Applications/Courseware.app/Contents/MacOS/Courseware --check
-
-Course materials are from MIT OpenCourseWare, licensed CC BY-NC-SA 4.0.
+The courses are MIT OpenCourseWare's, under [CC BY-NC-SA 4.0](https://ocw.mit.edu/terms). None of them are in this
+repository, and Courseware isn't endorsed by MIT.

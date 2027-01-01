@@ -1,6 +1,8 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+// The Notes page, and the notes side of a course's page.
+
 /// Every note, however it began: typed, written by hand, or made from photos and PDFs.
 struct NotesView: View {
     @EnvironmentObject var vault: Vault
