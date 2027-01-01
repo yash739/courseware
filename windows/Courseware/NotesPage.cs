@@ -21,7 +21,7 @@ namespace Courseware.App;
 internal static class NoteShell
 {
     public static string Shared => System.IO.Path.Combine(Places.Root, "Shared Notes");
-    public static string Pdfs => System.IO.Path.Combine(Places.Data, "pdfs");
+    public static string Pdfs => Places.Pdfs;
     public static string Copies => System.IO.Path.Combine(Places.Data, "shown");
     public static string? Tool(string name) => Typeset.Find(name, System.IO.Path.Combine(Places.Root, "tools", "handwriting"), System.IO.Path.Combine(Places.App, "tools"));
 
@@ -256,6 +256,15 @@ public sealed class NotesPage : UserControl, ILeave, ISearch
     private readonly StackPanel empty = new() { Spacing = 14, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed, MaxWidth = 520 };
     private FrameworkElement columns = new Grid();
 
+    // reading pages
+    private readonly Grid reading = new() { ChildrenTransitions = [new Microsoft.UI.Xaml.Media.Animation.AddDeleteThemeTransition()] };
+    private readonly TextBlock readingTitle = Ui.Strong(""), readingStatus = Ui.Quiet("");
+    private readonly ProgressBar readingBar = new() { Maximum = 1 };
+    private FrameworkElement? readingCard;
+    private Button? getReader, turnInto;
+    private string turnOf = "";
+    private string? told;   // the reader's problem, as last shown
+
     // one note
     private readonly Grid detail = new() { RowSpacing = 6, Visibility = Visibility.Collapsed };
     private readonly TextBlock choose = Ui.Quiet("Choose a note");
@@ -311,7 +320,7 @@ public sealed class NotesPage : UserControl, ILeave, ISearch
         var split = new Split(settings, "notes", 0.28, 230, 420, left, right);
         columns = split;
 
-        var head = Ui.Head("Notes", course?.Title ?? "", NewButton(), Ui.Button("Upload", () => _ = Upload()));
+        var head = Ui.Head("Notes", course?.Title ?? "", NewButton(), Ui.Button("Upload", () => _ = Upload()), ReadingButton());
         ((StackPanel)head.Children[0]).Children.Add(count);
         ToolTipService.SetToolTip(head, "Drop Markdown, LaTeX, shared notes, photos or PDFs here");
 
@@ -322,12 +331,18 @@ public sealed class NotesPage : UserControl, ILeave, ISearch
         var whole = new Grid { Padding = new Thickness(24, 14, 24, 16), RowSpacing = 10, AllowDrop = true, Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent) };
         whole.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         whole.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        whole.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         whole.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         whole.Children.Add(head);
         Grid.SetRow(trouble, 1);
         whole.Children.Add(trouble);
-        Grid.SetRow(middle, 2);
+        Grid.SetRow(reading, 2);
+        whole.Children.Add(reading);
+        Grid.SetRow(middle, 3);
         whole.Children.Add(middle);
+        trouble.CloseButtonClick += (_, _) => Reader.Dismiss();
+        Reader.Changed += ReaderChanged;
+        Reader.Done += ReaderDone;
         whole.DragOver += (_, e) =>
         {
             if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
@@ -378,11 +393,13 @@ public sealed class NotesPage : UserControl, ILeave, ISearch
         }
         catch (Exception e) { Places.Log("Watching the notes: " + e.Message); }
         await Rescan();
+        ReaderChanged();   // pages may be being read already
     }
 
     private void Problem(string what)
     {
         trouble.Message = what;
+        trouble.ActionButton = what == Reader.NeedsSetup ? Ui.Button("Get the Reader", () => _ = GetReader()) : null;
         trouble.IsOpen = what.Length > 0;
     }
 
@@ -690,6 +707,9 @@ public sealed class NotesPage : UserControl, ILeave, ISearch
         head.TextAlignment = about.TextAlignment = TextAlignment.Center;
         var buttons = Ui.Row(8, Ui.Button("Type", () => _ = NewTyped(), true), Ui.Button("Write by Hand", () => _ = NewHandwritten()),
             Ui.Button("LaTeX", () => _ = NewLatex()), Ui.Button("Upload", () => _ = Upload()));
+        getReader = Ui.Button("Get the Reader", () => _ = GetReader());
+        getReader.Visibility = Reader.Ready ? Visibility.Collapsed : Visibility.Visible;
+        buttons.Children.Add(getReader);
         buttons.HorizontalAlignment = HorizontalAlignment.Center;
         empty.Children.Add(head);
         empty.Children.Add(about);
@@ -898,6 +918,14 @@ public sealed class NotesPage : UserControl, ILeave, ISearch
             _ = view.Load(NoteShell.Copy(original), null);
         }
         catch (IOException e) { Places.Log("The original pages: " + e.Message); }
+        if (!n.Unread) return;
+        turnInto = Ui.Button("Turn into Text", () => ReadAgain(n, null), true);
+        turnOf = n.Rel;
+        turnInto.HorizontalAlignment = HorizontalAlignment.Center;
+        turnInto.VerticalAlignment = VerticalAlignment.Bottom;
+        turnInto.Margin = new Thickness(20);
+        pagesHost.Children.Add(turnInto);
+        Offer();
     }
 
     private void Source(VaultNote n)
@@ -948,6 +976,7 @@ public sealed class NotesPage : UserControl, ILeave, ISearch
 
     private async void Compile(VaultNote n)
     {
+        if (Reader.Current?.Rel == n.Rel) return;   // the reader is writing it, and makes its PDF itself
         var tectonic = NoteShell.Tool("tectonic");
         if (tectonic is null)
         {
@@ -1008,7 +1037,11 @@ public sealed class NotesPage : UserControl, ILeave, ISearch
         var line = n is { Latex: true } && problem is not null && Regex.Match(problem, @"^Line (\d+):") is { Success: true } m ? int.Parse(m.Groups[1].Value) : (int?)null;
         source.Fault(line);
         string? said = null;
-        if (n is not null) remarks.TryGetValue(n.Rel, out said);
+        if (n is not null)
+        {
+            var both = string.Join(" ", new[] { Reader.Remarks.GetValueOrDefault(n.Rel), remarks.GetValueOrDefault(n.Rel) }.OfType<string>());
+            if (both.Length > 0) said = both;
+        }
         remark.Message = said ?? "";
         remark.IsOpen = said is not null;
         waitingRing.IsActive = typeset && made is null && problem is null;
@@ -1411,15 +1444,23 @@ public sealed class NotesPage : UserControl, ILeave, ISearch
         if (!n.Unread)
         {
             var convert = Item(n.Latex ? "Convert to Markdown" : "Convert to LaTeX", () => _ = Convert_(n));
-            convert.IsEnabled = building is null;
+            convert.IsEnabled = building is null && Reader.Current is null;
             menu.Items.Add(convert);
             if (vault.CanUndoConversion(n)) menu.Items.Add(Item("Undo Conversion", () => _ = Undo(n)));
-            Gap();
+        }
+        if (n.Original || n.Written)
+        {
+            var read = Item(n.Unread ? "Turn into Text" : "Read Again…", () => { if (n.Unread) ReadAgain(n, null); else _ = AskAgain(n); });
+            read.IsEnabled = Reader.Current is null;
+            menu.Items.Add(read);
+        }
+        Gap();
+        if (!n.Unread)
+        {
             var inked = File.Exists(vault.Full(n.Base + " (on the PDF).ink")) && !InkDoc.Marks(vault.Full(n.Base + " (on the PDF).ink"), 0).Empty;
             menu.Items.Add(Item(inked ? "Save PDF with Ink…" : "Save PDF…", () => _ = SavePdf(n, true)));
             if (inked) menu.Items.Add(Item("Save PDF without Ink…", () => _ = SavePdf(n, false)));
         }
-        else Gap();
         menu.Items.Add(Item("Share Note…", () => _ = Export([n])));
         menu.Items.Add(Item("Share with Everyone on This PC", () => _ = PutOut(n)));
         menu.Items.Add(Item("Open in Obsidian", async () => { await Flush(); await NoteShell.Obsidian(vault.Full(n.Rel)); }));
@@ -1533,6 +1574,169 @@ public sealed class NotesPage : UserControl, ILeave, ISearch
         selected = stem + ".md";
         Clear();
         await Rescan();
+        if (all.FirstOrDefault(x => x.Rel == stem + ".md") is { } brought) Read(brought, null);
+    }
+
+    // MARK: reading pages
+
+    private void Read(VaultNote n, bool? latex)
+    {
+        told = null;   // say it again if it's the same problem as before
+        Reader.Read(vault, settings, n, latex);
+    }
+
+    /// What's on screen is saved first, so that nothing half typed is written over the new text.
+    private async void ReadAgain(VaultNote n, bool? latex)
+    {
+        try { await Flush(); }
+        catch (Exception e) { Places.Log("Saving before reading: " + e.Message); }
+        Read(n, latex);
+    }
+
+    private async Task AskAgain(VaultNote n)
+    {
+        try
+        {
+            var d = new ContentDialog
+            {
+                XamlRoot = main.Root.XamlRoot, RequestedTheme = main.Root.RequestedTheme, Title = "Read these pages again?",
+                Content = Ui.Body("The text will be made again from the original pages, using your Reading Settings. Anything you changed in it by hand will be lost."),
+                PrimaryButtonText = "As Markdown", SecondaryButtonText = "As LaTeX", CloseButtonText = "Cancel",
+            };
+            var chosen = await d.ShowAsync();
+            if (chosen != ContentDialogResult.None) ReadAgain(n, chosen == ContentDialogResult.Secondary);
+        }
+        catch (Exception e) { Places.Log("Asking to read again: " + e.Message); }
+    }
+
+    private async Task GetReader()
+    {
+        try
+        {
+            if (!await Ui.Ask(main, "Get the reader?", "This downloads about 3.2 GB, or up to 6 GB on a PC with an NVIDIA graphics card: Python, PyTorch, the GLM-OCR and PP-DocLayoutV3 models, Pandoc and Tectonic. It all goes in your Courseware folder, and pages are then read on this PC.", "Download")) return;
+            told = null;
+            Reader.SetUp();
+        }
+        catch (Exception e) { Places.Log("Getting the reader: " + e.Message); }
+    }
+
+    /// The button over pages that haven't been read.
+    private void Offer()
+    {
+        if (turnInto is null) return;
+        turnInto.Visibility = Reader.Current?.Rel == turnOf ? Visibility.Collapsed : Visibility.Visible;
+        turnInto.IsEnabled = Reader.Current is null;
+    }
+
+    private void ReaderChanged()
+    {
+        if (gone) return;
+        if (Reader.Problem != told)
+        {
+            told = Reader.Problem;
+            Problem(told ?? "");
+        }
+        if (getReader is not null) getReader.Visibility = Reader.Ready || Reader.Current is not null ? Visibility.Collapsed : Visibility.Visible;
+        if (Reader.Current is { } job)
+        {
+            if (readingCard is null)
+            {
+                var stop = Ui.Button("Stop", () => _ = Reader.Stop());
+                var line = new Grid { ColumnSpacing = 8 };
+                line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                readingStatus.VerticalAlignment = VerticalAlignment.Center;
+                Grid.SetColumn(stop, 1);
+                line.Children.Add(readingStatus);
+                line.Children.Add(stop);
+                readingCard = Ui.Panel(Ui.Column(8, readingTitle, readingBar, line), 12);
+            }
+            readingTitle.Text = job.Title;
+            readingStatus.Text = job.Status;
+            readingBar.IsIndeterminate = job.Progress is null;
+            readingBar.Value = job.Progress ?? 0;
+            if (reading.Children.Count == 0) reading.Children.Add(readingCard);
+        }
+        else reading.Children.Clear();
+        Offer();
+        Tell();
+    }
+
+    /// A note has been read: shows its new text.
+    private async void ReaderDone(string rel)
+    {
+        if (gone) return;
+        try
+        {
+            await gate.WaitAsync();
+            try
+            {
+                if (shownAs.StartsWith(rel + "|", StringComparison.Ordinal))
+                {
+                    typing.Stop();
+                    sourceNote = null;   // the old source must not be saved over the new
+                    await CloseViews();
+                }
+                foreach (var key in docs.Where(d => d.Value.Rel == rel).Select(d => d.Key).ToList()) docs.Remove(key);
+                faults.Remove(rel);
+                if (Mine.Any(n => n.Rel == rel)) selected = rel;
+            }
+            finally { gate.Release(); }
+            await Rescan();
+        }
+        catch (Exception e) { Places.Log("Showing what was read: " + e.Message); }
+    }
+
+    private Button ReadingButton()
+    {
+        var button = new Button { Content = "Reading Settings", Flyout = new Flyout { Content = ReadingSettings() } };
+        ToolTipService.SetToolTip(button, "How uploaded pages become notes");
+        return button;
+    }
+
+    /// How uploaded pages become notes.
+    private FrameworkElement ReadingSettings()
+    {
+        var about = Ui.Quiet("");
+        void About() => about.Text = settings.On("readLatex", false)
+            ? "Best for long, formula-heavy notes. You edit the source beside its PDF."
+            : "Best for everyday notes. You edit them like a document, and can still make a PDF.";
+        About();
+        var into = Ui.Pick(["Markdown", "LaTeX"], settings.On("readLatex", false) ? 1 : 0, i => { settings.Set("readLatex", i == 1); About(); });
+        into.Header = "Turn pages into";
+
+        var pictures = new CheckBox { Content = "Bring pictures and drawings across", IsChecked = settings.On("readPictures", true) };
+        var take = Ui.Pick(["Just the picture", "The whole page"], settings.On("readWholePage", false) ? 1 : 0, i => settings.Set("readWholePage", i == 1));
+        take.Header = "Take";
+        var look = Ui.Pick(["As it is", "Clean white paper"], settings.On("readClean", false) ? 1 : 0, i => settings.Set("readClean", i == 1));
+        look.Header = "Look";
+        var size = new Slider { Minimum = 0.3, Maximum = 1, StepFrequency = 0.1, Value = settings.Number("readWidth", 0.8) };
+        void Sized() => size.Header = $"Size in the PDF: {Math.Round(size.Value * 100)}%";
+        Sized();
+        size.ValueChanged += (_, _) => { settings.Set("readWidth", Math.Round(size.Value, 2)); Sized(); };
+        into.HorizontalAlignment = take.HorizontalAlignment = look.HorizontalAlignment = HorizontalAlignment.Stretch;
+
+        var ofPictures = new StackPanel { Spacing = 10 };
+        ofPictures.Children.Add(take);
+        ofPictures.Children.Add(look);
+        ofPictures.Children.Add(size);
+        void Allow()
+        {
+            var on = pictures.IsChecked == true;
+            take.IsEnabled = look.IsEnabled = size.IsEnabled = on;
+            ofPictures.Opacity = on ? 1 : 0.45;
+        }
+        Allow();
+        pictures.Click += (_, _) => { settings.Set("readPictures", pictures.IsChecked == true); Allow(); };
+
+        var all = new StackPanel { Spacing = 12, Width = 320 };
+        all.Children.Add(Ui.Strong("Reading Settings"));
+        all.Children.Add(into);
+        all.Children.Add(about);
+        all.Children.Add(pictures);
+        all.Children.Add(ofPictures);
+        all.Children.Add(Ui.Quiet("These apply the next time pages are read. Use Read Again on a note to redo it."));
+        return all;
     }
 
     private async Task Rename()
@@ -1540,7 +1744,7 @@ public sealed class NotesPage : UserControl, ILeave, ISearch
         if (Current is not { } n || title.Tag as string != n.Rel) return;
         var name = title.Text.Trim();
         if (name.Length == 0 || name == n.Title) { title.Text = n.Title; return; }
-        if (building == n.Rel) { title.Text = n.Title; return; }
+        if (building == n.Rel || Reader.Busy(n.Rel)) { title.Text = n.Title; return; }
         title.Tag = null;
         await gate.WaitAsync();
         try
@@ -1562,6 +1766,7 @@ public sealed class NotesPage : UserControl, ILeave, ISearch
 
     private async Task Trash(VaultNote n)
     {
+        if (Reader.Busy(n.Rel)) await Reader.Stop(n.Rel);
         await gate.WaitAsync();
         try
         {
@@ -1581,7 +1786,7 @@ public sealed class NotesPage : UserControl, ILeave, ISearch
 
     private async Task Convert_(VaultNote n)
     {
-        if (building is not null) return;
+        if (building is not null || Reader.Current is not null) return;
         var tectonic = NoteShell.Tool("tectonic");
         var pandoc = NoteShell.Tool("pandoc");
         await gate.WaitAsync();
@@ -1694,6 +1899,8 @@ public sealed class NotesPage : UserControl, ILeave, ISearch
     {
         gone = true;
         turn++;
+        Reader.Changed -= ReaderChanged;
+        Reader.Done -= ReaderDone;
         typing.Stop();
         soon.Stop();
         watcher?.Dispose();

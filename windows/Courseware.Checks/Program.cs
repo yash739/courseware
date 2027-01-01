@@ -70,6 +70,7 @@ Ok("problem sets are found with their solutions", work is [{ Kind: WorkKind.Sets
 Ok("lengths read well", Spans.Of(2700) == "45 min" && Spans.Of(15600) == "4 h 20 min" && Spans.Of(111600) == "31 h");
 
 NotesChecks.Run(Ok, temp);
+PeopleChecks.Run(Ok, temp);
 
 if (args.Length > 0)
 {

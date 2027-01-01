@@ -123,6 +123,9 @@ pictures, damaged PDFs or ink, and LaTeX that could read or write other files. A
 `People/<id>/Notes`, `Progress` and `PDFs`. If `locked`, that folder is the mount point of `People/<id>.sparsebundle`, an
 AES-256 disk image. The password is never stored.
 
+On Windows a locked person is `People/<id>.coursewarelock` (AES-256-GCM, PBKDF2-SHA256, 600,000 rounds). Neither app can open
+the other's locked spaces.
+
 ## What the tools print
 
 One thing per line, for the app to show: `status <words>`, `progress <0–1>`, `note <words>`, `error <words>`, then `done`.

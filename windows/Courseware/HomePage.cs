@@ -20,7 +20,7 @@ public sealed class HomePage : UserControl, ISearch
     {
         this.main = main;
         var lib = main.Library;
-        var page = Ui.Column(28, Ui.Head("Home", DateTime.Now.ToString("dddd d MMMM"), ThemeButton()));
+        var page = Ui.Column(28, Ui.Head("Home", DateTime.Now.ToString("dddd d MMMM"), ThemeButton(), PeopleMenu.For(main)));
         if (lib.Now() is var (course, lesson))
             page.Children.Add(Bits.Beside(Hero(course, lesson), Side(course, lesson), new GridLength(1, GridUnitType.Star), new GridLength(280), 820, 20));
         page.Children.Add(Courses());

@@ -44,6 +44,10 @@ public sealed class MainWindow : Window
         };
         nav.AutoSuggestBox = search;
         nav.PaneFooter = Focus.Bar;
+        // folded down to icons, the sidebar has no room for the timer
+        void Fit() => Focus.Bar.Visibility = nav.IsPaneOpen ? Visibility.Visible : Visibility.Collapsed;
+        nav.RegisterPropertyChangedCallback(NavigationView.IsPaneOpenProperty, (_, _) => Fit());
+        nav.Loaded += (_, _) => Fit();
         nav.ItemInvoked += (_, a) =>
         {
             switch (a.InvokedItemContainer?.Tag)
@@ -74,8 +78,14 @@ public sealed class MainWindow : Window
         var bar = new Grid { Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent) };
         bar.Children.Add(new TextBlock { Text = "Courseware", FontSize = 12, Opacity = 0.7, Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
         Root.Children.Add(bar);
-        Grid.SetRow(nav, 1);
-        Root.Children.Add(nav);
+        zoom = new Zoomer(nav);
+        zoom.Set(Library.Settings.Number("zoom", 1));
+        Grid.SetRow(zoom, 1);
+        Root.Children.Add(zoom);
+        // Ctrl with plus, minus and zero, from the main keys or the number pad
+        foreach (var key in new[] { (VirtualKey)187, VirtualKey.Add }) Shortcut(key, VirtualKeyModifiers.Control, () => Size(1));
+        foreach (var key in new[] { (VirtualKey)189, VirtualKey.Subtract }) Shortcut(key, VirtualKeyModifiers.Control, () => Size(-1));
+        foreach (var key in new[] { VirtualKey.Number0, VirtualKey.NumberPad0 }) Shortcut(key, VirtualKeyModifiers.Control, () => Size(0));
         nav.PaneTitle = "";
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(bar);
@@ -127,6 +137,14 @@ public sealed class MainWindow : Window
     }
 
     public void Pane(bool open) => nav.IsPaneOpen = open;
+
+    private readonly Zoomer zoom;
+    /// Larger (1), smaller (-1) or actual size (0), remembered for next time.
+    public void Size(int by)
+    {
+        if (by == 0) zoom.Set(1); else zoom.Step(by);
+        Library.Settings.Set("zoom", zoom.Amount);
+    }
 
     /// The window's own buttons sit on the theme's colour.
     public void TitleColours(Theme t)
@@ -245,6 +263,7 @@ public sealed class MainWindow : Window
         try
         {
             if (Shown is ILeave leaving) await leaving.Leave().WaitAsync(TimeSpan.FromSeconds(3));
+            await Reader.Shut();   // before a locked space is sealed, so nothing is still holding its files
             if (Room.Phase != Room.Phases.Idle) { Room.Leave(); await Task.Delay(600); }   // tell the others
             Library.Progress.Save();
         }

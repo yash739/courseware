@@ -7,10 +7,11 @@
     transcribe.py convert <from> <to> <vault>       Markdown to LaTeX, or back
 
 Layout is found by PP-DocLayoutV3 (Apache 2.0), reading done by GLM-OCR (MIT), typesetting by Tectonic, LaTeX to Markdown by Pandoc.
+The two models run on Apple's MLX where it's installed, and otherwise on PyTorch (backend_torch.py).
 Prints lines the app reads: "progress 0.4", "status ...", "done", "note ..." and "error ...".
 """
 
-import json, os, re, shutil, subprocess, sys, tempfile
+import importlib.util, json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -18,6 +19,17 @@ os.environ.update(
     HF_HOME=str(HERE / "models"), HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", TOKENIZERS_PARALLELISM="false"
 )
 say = lambda *a: print(*a, flush=True)
+WINDOWS = os.name == "nt"
+if WINDOWS:  # a pipe on Windows isn't UTF-8 unless it's told to be
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+
+def program(name):
+    """A program setup put beside this file. The Mac finds it by the PATH given to it; Windows has to be told where."""
+    if not WINDOWS:
+        return name
+    here = HERE / f"{name}.exe"
+    return str(here) if here.is_file() else shutil.which(name) or name
 
 HEAD = r"""\documentclass[11pt]{article}
 \usepackage[a4paper, margin=24mm]{geometry}
@@ -361,14 +373,18 @@ typed = lambda m: (
 def typeset(tex, src):
     """One run of Tectonic: (worked, line number of the problem or None, what it said)."""
     work = tex.with_name(".build.tex")
-    work.write_text(src)
+    work.write_text(src, encoding="utf-8", newline="\n")
     r = subprocess.run(
-        ["tectonic", "--untrusted", "--chatter", "minimal", "--outdir", str(tex.parent), str(work)],
+        [program("tectonic"), "--untrusted", "--chatter", "minimal", "--outdir", str(tex.parent), str(work)],
         capture_output=True,
         text=True,
-        timeout=120,
+        encoding="utf-8",
+        errors="replace",
+        timeout=300 if WINDOWS else 120,  # the first PDF on a PC fetches Tectonic's files
         cwd=str(tex.parent),
-        env=dict(os.environ, PATH=f"{os.path.dirname(os.path.abspath(__file__))}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"),
+        env=None
+        if WINDOWS
+        else dict(os.environ, PATH=f"{os.path.dirname(os.path.abspath(__file__))}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"),
     )
     if r.returncode == 0:
         work.with_suffix(".pdf").replace(tex.with_suffix(".pdf"))
@@ -383,7 +399,7 @@ def build(tex, mend=False):
     """Typeset the notes. When they've just been read, a formula that can't be typeset is shown as typed instead of losing
     the whole PDF; after someone's own edit, the problem is reported and the last good PDF stays."""
     tex = Path(tex).resolve()
-    src = tex.read_text()
+    src = tex.read_text(encoding="utf-8")
     bad = 0
     try:
         while True:
@@ -411,7 +427,7 @@ def build(tex, mend=False):
             m = F[hi - 1]
             src = src[: m.start()] + typed(m[0]) + src[m.end() :]
             bad += 1
-            tex.write_text(src)
+            tex.write_text(src, encoding="utf-8", newline="\n")
         if bad:
             say(
                 f"note {bad} formula{'s' if bad > 1 else ''} couldn't be typeset, so {'they are' if bad > 1 else 'it is'} shown as typed. You can correct {'them' if bad > 1 else 'it'} in the LaTeX."
@@ -579,22 +595,13 @@ def clean(im):
     return Image.fromarray((255 - np.clip((255 - a - 22) * 1.35, 0, 255)).astype(np.uint8))
 
 
-def read(o):
-    global WIDTH
-    from PIL import Image
-
-    say("status Getting ready")
-    import mlx.core as mx, pypdfium2
+def mlx_models():
+    """The two models on Apple's MLX: something with .detect(picture, conf), and a function that reads a picture."""
+    import mlx.core as mx
     from mlx_vlm import load, generate
     from mlx_vlm.prompt_utils import apply_chat_template
     from mlx_vlm.utils import get_model_path, load_model
 
-    home = Path(o["dir"])
-    title = o["title"]
-    tex = o.get("format") == "tex"
-    WIDTH = float(o.get("width", 0.8))
-    figs = o.get("figures", True)
-    shots = home / "pictures"
     layout = load_model(get_model_path("HashNuke/pp-doclayout-v3-mlx"))
     layout.eval()
     model, proc = load("mlx-community/GLM-OCR-8bit")
@@ -604,6 +611,39 @@ def read(o):
         for k in ("Text", "Formula", "Table")
     }
 
+    def ask(im, kind):
+        with tempfile.NamedTemporaryFile(suffix=".png") as f:
+            im.save(f.name)
+            r = generate(model, proc, asks[kind], [f.name], max_tokens=4096, temperature=0.0, verbose=False)
+        return getattr(r, "text", str(r))
+
+    return layout, ask
+
+
+def models():
+    """MLX where it's installed (a Mac), PyTorch everywhere else. COURSEWARE_BACKEND=torch picks PyTorch for testing."""
+    if os.environ.get("COURSEWARE_BACKEND") != "torch" and importlib.util.find_spec("mlx_vlm"):
+        return mlx_models()
+    import backend_torch
+
+    return backend_torch.load(say)
+
+
+def read(o):
+    global WIDTH
+    from PIL import Image
+
+    say("status Getting ready")
+    import pypdfium2
+
+    home = Path(o["dir"])
+    title = o["title"]
+    tex = o.get("format") == "tex"
+    WIDTH = float(o.get("width", 0.8))
+    figs = o.get("figures", True)
+    shots = home / "pictures"
+    layout, ask = models()
+
     def see(im, kind="Text"):
         if min(im.size) < 12:
             return ""
@@ -611,10 +651,7 @@ def read(o):
             b = Image.new("RGB", (max(im.width, 64) + 24, max(im.height, 28) + 24), "white")
             b.paste(im, (12, 12))
             im = b
-        with tempfile.NamedTemporaryFile(suffix=".png") as f:
-            im.save(f.name)
-            r = generate(model, proc, asks[kind], [f.name], max_tokens=4096, temperature=0.0, verbose=False)
-        t = tidy(once(getattr(r, "text", str(r))).strip())
+        t = tidy(once(ask(im, kind)).strip())
         return re.sub(r"^```\w*\n|\n```$", "", t)
 
     doc = pypdfium2.PdfDocument(o["pdf"]) if o.get("pdf") else None
@@ -761,13 +798,17 @@ def read(o):
     home.mkdir(parents=True, exist_ok=True)
     if count:
         shutil.rmtree(shots, ignore_errors=True)
-        shutil.move(str(new), shots)
+        if shots.exists():  # Windows: something still had a picture open
+            shutil.copytree(new, shots, dirs_exist_ok=True)
+            shutil.rmtree(new, ignore_errors=True)
+        else:
+            shutil.move(str(new), shots)
     else:
         shutil.rmtree(new, ignore_errors=True)
     if count:
         say(f"note {count} picture{'s' if count > 1 else ''} brought across from the pages.")
     if not tex:
-        (home / f"{title}.md.new").write_text(md + "\n")
+        (home / f"{title}.md.new").write_text(md + "\n", encoding="utf-8", newline="\n")
         return True
     f = home / f"{title}.tex"
     f.write_text(
@@ -778,7 +819,9 @@ def read(o):
         + ("\\\\[2pt]\n{\\small " + words(o["sub"]) + "}" if o.get("sub") else "")
         + "\n\n\\medskip\n\n"
         + numbered(latex(md))
-        + "\n\n\\end{document}\n"
+        + "\n\n\\end{document}\n",
+        encoding="utf-8",
+        newline="\n",
     )
     say("status Making the PDF")
     return build(f, True)
@@ -823,7 +866,7 @@ def compose(pages):
 
 
 def body(md):
-    return re.sub(r"(?s)\A---\n.*?\n---\n", "", Path(md).read_text())
+    return re.sub(r"(?s)\A---\n.*?\n---\n", "", Path(md).read_text(encoding="utf-8"))
 
 
 def gather(md, home, vault, into):
@@ -881,7 +924,9 @@ def pdf(note, out, vault):
     note, out = Path(note), Path(out)
     with tempfile.TemporaryDirectory() as d:
         t = Path(d) / "note.tex"
-        t.write_text(whole(note.stem, gather(body(note), note.parent, Path(vault), Path(d) / "pictures")))
+        t.write_text(
+            whole(note.stem, gather(body(note), note.parent, Path(vault), Path(d) / "pictures")), encoding="utf-8"
+        )
         if not build(t, True):
             return False
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -892,9 +937,11 @@ def pdf(note, out, vault):
 def convert(a, b, vault):
     a, b = Path(a).resolve(), Path(b).resolve()
     if a.suffix == ".md":
-        b.write_text(whole(b.stem, gather(body(a), a.parent, Path(vault), b.parent / "pictures")))
+        b.write_text(
+            whole(b.stem, gather(body(a), a.parent, Path(vault), b.parent / "pictures")), encoding="utf-8"
+        )
         return build(b, True)
-    src = a.read_text()
+    src = a.read_text(encoding="utf-8")
     src = re.sub(r"\\adjustbox\{[^}]*\}\{\$\\displaystyle\s*(.*?)\s*\$\}", lambda m: m[1], src, flags=re.S)
     src = re.sub(
         r"(?s)(\\begin\{document\}\s*)\{\\Large\\bfseries .*?\}\s*(?:\\\\\[2pt\]\s*\{\\small .*?\}\s*)?\\medskip",
@@ -914,6 +961,7 @@ def convert(a, b, vault):
         input=src,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=True,
         timeout=60,
     ).stdout
@@ -925,7 +973,7 @@ def convert(a, b, vault):
     md = re.sub(r"(?m)^(\s*[-*+]|\s*\d+[.)])\s{2,}", r"\1 ", md)
     md = re.sub(r"(?m)^(\s*(?:[-*+]|\d+[.)]) .*)\n\n(?=\s*(?:[-*+]|\d+[.)]) )", r"\1\n", md)
     md = re.sub(r"\n{3,}", "\n\n", md)
-    b.write_text(md.strip() + "\n")
+    b.write_text(md.strip() + "\n", encoding="utf-8")
     return True
 
 
