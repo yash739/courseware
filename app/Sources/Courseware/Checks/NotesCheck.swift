@@ -209,6 +209,9 @@ import SwiftUI
             $0.notes[1].latex = tex.replacingOccurrences(
                 of: "\\end{document}", with: "\\newwrite\\f\\immediate\\write18{ls}\\end{document}")
         }
+        refused("a command spelled out to slip past") {
+            $0.notes[1].latex = tex.replacingOccurrences(of: "\\end{document}", with: "\\^^69nput{/etc/hosts}\\end{document}")
+        }
         refused("pictures from outside") {
             $0.notes[1].latex = tex.replacingOccurrences(
                 of: "\\end{document}", with: "\\includegraphics{../../secret.png}\\end{document}")

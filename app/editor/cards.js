@@ -5,7 +5,8 @@ import 'katex/dist/katex.min.css'
 import './cards.css'
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const tex = (s, displayMode) => katex.renderToString(s, { displayMode, throwOnError: false })
-const local = u => /^(https?|data):/.test(u) ? u : 'courseware-note://vault/' + u.split('/').map(x => encodeURIComponent(decodeURIComponent(x))).join('/')
+const pictures = window.notePictures || 'courseware-note://vault/'      // each platform serves the vault its own way
+const local = u => /^(https?|data):/.test(u) ? u : pictures + u.split('/').map(x => encodeURIComponent(decodeURIComponent(x))).join('/')
 const md = new Marked({
   breaks: true, renderer: { html: t => esc(t.text), image: t => `<img src="${esc(local(t.href))}" alt="${esc(t.text || '')}">`, link(t) { return `<a href="${esc(t.href)}">${this.parser.parseInline(t.tokens)}</a>` } },
   extensions: [

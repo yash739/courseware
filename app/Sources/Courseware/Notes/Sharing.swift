@@ -140,9 +140,11 @@ enum Sharing {
             throw Refused("The LaTeX of “\(title)” isn't a complete document.")
         }
         let bare = t.replacingOccurrences(of: "(?m)(?<!\\\\)%.*$", with: "", options: .regularExpression)
+        // TeX reads ^^69 as the letter i, so a command can be spelled past any list of names. Nothing ordinary needs it.
+        if bare.contains("^^") { throw Refused("“\(title)” spells characters in a way that can hide commands, so it wasn't added.") }
         if let m = bare.firstMatch(
             of:
-                #/\\(input|include|openin|openout|write|immediate|read|readline|csname|catcode|directlua|special|InputIfFileExists|lstinputlisting|verbatiminput|subfile|import|includepdf|usepackage\s*(?:\[[^\]]*\])?\s*\{[^}]*(?:shellesc|minted|pythontex|bashful)[^}]*\})(?![A-Za-z])/#
+                #/\\(input|include|openin|openout|write|immediate|read|readline|csname|catcode|directlua|special|InputIfFileExists|lstinputlisting|verbatiminput|subfile|import|includepdf|@input|XeTeXpicfile|XeTeXpdffile|usepackage\s*(?:\[[^\]]*\])?\s*\{[^}]*(?:shellesc|minted|pythontex|bashful)[^}]*\})(?![A-Za-z])/#
         ) {
             throw Refused("“\(title)” uses \\\(m.1), which can reach other files on your Mac, so it wasn't added.")
         }
