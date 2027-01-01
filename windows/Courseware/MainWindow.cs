@@ -44,6 +44,10 @@ public sealed class MainWindow : Window
         };
         nav.AutoSuggestBox = search;
         nav.PaneFooter = Focus.Bar;
+        // folded down to icons, the sidebar has no room for the timer
+        void Fit() => Focus.Bar.Visibility = nav.IsPaneOpen ? Visibility.Visible : Visibility.Collapsed;
+        nav.RegisterPropertyChangedCallback(NavigationView.IsPaneOpenProperty, (_, _) => Fit());
+        nav.Loaded += (_, _) => Fit();
         nav.ItemInvoked += (_, a) =>
         {
             switch (a.InvokedItemContainer?.Tag)
