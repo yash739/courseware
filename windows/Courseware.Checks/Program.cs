@@ -39,6 +39,36 @@ File.WriteAllText(note.Path, File.ReadAllText(note.Path).Replace("Hello", "Chang
 again.Save("Typed here");
 Ok("a clash keeps both", again.Path != note.Path && File.ReadAllText(note.Path).EndsWith("Changed elsewhere") && File.ReadAllText(again.Path).EndsWith("Typed here"));
 
+// what the Mac app insists on reading back
+var blank = Path.Combine(temp, "blank.json");
+var w = new Progress(blank);
+w.Mark("a/b", 12, null, null, "Here");
+w.Save();
+var raw = File.ReadAllText(blank);
+Ok("a new progress file has what the Mac app requires", raw.Contains("\"lessons\"") && raw.Contains("\"pages\"") && raw.Contains("\"made\"") && !raw.Contains("\"doc\": null"), raw);
+w.Schedule("a/b", "2027-01-02"); w.Schedule("a/b", "2027-01-02");
+w.ToggleWorked("x"); w.SetRecall("c", Recalls.Next(Grade.Good, null, new DateTime(2027, 1, 1))); w.Save();
+var x = new Progress(blank);
+Ok("plans, schedules and marks come back", x.Plan.Count == 1 && x.Worked("x") && x.RecallOf("c") is { Due: "2027-01-02", Days: 1, Seen: 1 } && x.Bookmarks is [{ Label: "Here", Time: 12 }]);
+var r3 = Recalls.Next(Grade.Good, Recalls.Next(Grade.Good, Recalls.Next(Grade.Good, null, DateTime.Today), DateTime.Today), DateTime.Today);
+Ok("cards come back further apart", r3.Days == 8 && Recalls.Next(Grade.Again, r3, DateTime.Today).Days == 0, r3.ToString());
+
+var deck = new Deck(vault);
+var card = Deck.New(course: "9.99", lesson: "9.99/intro", time: 75) with { Front = "What is beta?", Back = "## not a heading of its own\nHow much it moves." };
+deck.Save(card, _ => "A Course");
+var read = deck.All();
+Ok("a flashcard is written and read back", read is [{ Front: "What is beta?", Lesson: "9.99/intro", Time: 75 }] && read[0].Id == card.Id && read[0].Back.StartsWith("### "), string.Join("|", read));
+
+var lessons = Enumerable.Range(1, 5).Select(n => new Lesson($"c/{n}", $"L{n}", "", "", null, [new Doc("d", "D", "f", "pdf")], 1800)).ToList();
+var plan = Planner.Spread(lessons, new DateTime(2027, 1, 1), new HashSet<DayOfWeek> { DayOfWeek.Monday, DayOfWeek.Friday }, 3600);
+Ok("planning fills each day", plan.Select(i => i.Day).SequenceEqual(["2027-01-01", "2027-01-01", "2027-01-04", "2027-01-04", "2027-01-08"]), string.Join(" ", plan.Select(i => i.Day)));
+Ok("a calendar file is made", Planner.Calendar(plan, id => (course, lessons.First(l => l.Id == id)), 18).Contains("BEGIN:VEVENT"));
+
+var work = Works.Find([course with { Sections = [new Section("S", [new Lesson("9.99/ps1", "Problem Set 1", "", "", null,
+    [new Doc("a", "Problem Set 1", "a.pdf", "pdf"), new Doc("b", "Problem Set 1 Solutions", "b.pdf", "pdf")], null)], null)] }]);
+Ok("problem sets are found with their solutions", work is [{ Kind: WorkKind.Sets, Own: true, Tasks.Count: 1, Answers.Count: 1 }]);
+Ok("lengths read well", Spans.Of(2700) == "45 min" && Spans.Of(15600) == "4 h 20 min" && Spans.Of(111600) == "31 h");
+
 if (args.Length > 0)
 {
     var root = args[0];
