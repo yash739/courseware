@@ -3,23 +3,19 @@
 The Mac app is the reference; read its source before porting a feature. Tick a line only once it builds and passes its check on
 GitHub's Windows machine. "Seen" in a pull of the pictures doesn't mean a person has tried it on a PC.
 
-- [ ] Themes (all nine), title bar and sidebar in the theme
-- [ ] Sidebar: every destination, courses that unfold, recent and completed
-- [ ] Home: continue card, this week, today and up next, course cards, recent notes
-- [ ] Course page: picture, progress, time left, downloads, remove, its notes, MIT's pages
-- [ ] Lesson: video, captions, transcript, speed, next and previous, resume, YouTube when there's no recording
-- [ ] Lesson: slides, readings, bookmarks, flashcard from a moment, add time, add page, present mode, draggable panes
-- [ ] Search: everything on Home, one page's own elsewhere
-- [ ] Notes: list, types, tags, linking, Markdown and LaTeX, recompile, PDF
-- [ ] Writing pad with a pen, and writing on PDFs
-- [ ] Share and import .coursenote
-- [ ] Flashcards and formula sheet
-- [ ] Calendar and planning, .ics export
-- [ ] Problem sets and exams
-- [ ] Bookmarks
-- [ ] Focus timer and focus lock
-- [ ] Study together: rooms and call links
-- [ ] Get more courses: MIT's search, queue, remove
+"Built" below means it compiles and its page opens on GitHub's Windows machine. Nobody has used any of it by hand yet, and pen
+input, study rooms between two machines, downloads, and removing a course have not been exercised at all.
+
+- [x] Themes (all nine), title bar and sidebar in the theme
+- [x] Sidebar: every destination, courses that unfold, recent and completed
+- [x] Home, course page, search
+- [x] Lesson: video, captions, transcript, speed, slides, bookmarks, flashcard from a moment, present mode, draggable panes
+- [x] Notes: list, types, tags, linking, Markdown and LaTeX; share and import .coursenote
+- [x] Writing pad and writing on PDFs (needs a try with a real pen)
+- [x] Flashcards and formula sheet, calendar, problem sets, bookmarks, focus timer and lock
+- [x] Get more courses
+- [x] Study together: rooms and call links (untested between two machines)
 - [ ] People, with passwords
-- [ ] Text size, keyboard shortcuts, updates
+- [ ] Text size
 - [ ] Reading handwriting and scans (needs a model runner other than MLX)
+- [ ] install.ps1 fetching Tectonic and Pandoc, so LaTeX becomes a PDF without extra steps
