@@ -19,13 +19,17 @@ browsers. Wrapping the same code then gives each one a proper app. Keep the Mac 
   both read and write the files in FORMATS.md
 ```
 
-## The rule: no accounts, no storage
+## The rule: no accounts, no storage, no hosting
 
-Decided 1 January 2027: **we never run sign-in and never hold anyone's data.** Every feature has to pass that test.
+Decided 1 January 2027: **we never run sign-in, never hold anyone's data, and never run a server.**
+Every feature has to pass that test.
 
 - Each person's notes and progress live on their device, or in a folder they own. Ours is only the code and the course list.
 - "People" are names on one device, as in the Mac app. They aren't accounts.
 - Moving between devices is the person's own cloud folder, or an exported file. Never our server.
+- The web app ships as **one HTML file** that people download and open, not as a site we keep up. GitHub holds the downloads.
+  Checked with a page that has no web address (`Origin: null`): MIT's course data and PDFs allow it. Recordings on archive.org
+  answer too. Playing them, YouTube, and saving notes from a file opened this way still need trying in real browsers.
 - There's no lost-data recovery, so the app has to make backing up easy and remind people to do it.
 - Study rooms connect people directly. PeerJS's free public service only introduces them; a room must fail politely without it.
 
@@ -40,7 +44,7 @@ Tested from a made-up website address on 1 January 2027:
 | YouTube | Yes, through its player |
 | MIT's course **search** (`api.learn.mit.edu`) | **No** sign of it. Ship our own list of courses instead |
 
-So a website can be plain files on free hosting: each visitor's browser gets courses straight from MIT, and we host none of them.
+So the web app can be one plain file: each visitor's browser gets courses straight from MIT, and we host none of them.
 
 ## Platform by platform
 
