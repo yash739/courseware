@@ -24,6 +24,18 @@ else has a copy. Time Machine covers both.
 
 **To remove it:** delete `~/Applications/Courseware.app` and `~/courseware-code`, and `~/Courseware` if you don't want the notes.
 
+## Windows (early preview)
+
+A native Windows app is being built. It adds courses, plays lectures beside their slides, saves notes and searches. It doesn't
+yet have flashcards, the calendar, themes, pen writing or handwriting reading. It passes automated checks on GitHub's Windows
+machines, but no person has tried it on a PC yet. In PowerShell:
+
+```powershell
+git clone https://github.com/yash739/courseware $HOME\courseware-code; powershell -ExecutionPolicy Bypass -File $HOME\courseware-code\install.ps1
+```
+
+It needs Git, the .NET 10 SDK and Python, all free, and offers to install whatever is missing.
+
 ## More
 
 - **How it's built:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)

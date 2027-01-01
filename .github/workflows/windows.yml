@@ -56,6 +56,21 @@ jobs:
           if (-not $p.HasExited) { $p.Kill(); throw "The app didn't finish" }
           Get-Content "$shots\report.txt"
           if (-not (Select-String -Quiet "app: no problems" "$shots\report.txt")) { throw "The app's checks failed" }
+      - name: Install it the way a person would, and run the installed copy
+        shell: powershell
+        run: |
+          powershell -NonInteractive -ExecutionPolicy Bypass -File install.ps1
+          if ($LASTEXITCODE) { throw "install.ps1 failed" }
+          $app = "$env:LOCALAPPDATA\Programs\Courseware\Courseware.exe"
+          if (-not (Test-Path $app)) { throw "The app wasn't installed" }
+          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Courseware.lnk")) { throw "No Start menu shortcut" }
+          Get-Process Courseware -ErrorAction SilentlyContinue | Stop-Process
+          Start-Sleep 2
+          $out = "${{ runner.temp }}\installed"; New-Item -ItemType Directory -Force $out | Out-Null
+          $p = Start-Process $app -ArgumentList "--shots", $out, "--root", "${{ runner.temp }}\root", "--data", "${{ runner.temp }}\data2" -PassThru
+          if (-not $p.WaitForExit(240000)) { $p.Kill(); throw "The installed app didn't finish" }
+          Get-Content "$out\report.txt"
+          if (-not (Select-String -Quiet "app: no problems" "$out\report.txt")) { throw "The installed app's checks failed" }
       - name: What the app reported
         if: always()
         shell: pwsh
