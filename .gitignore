@@ -19,6 +19,7 @@
 # Built things
 /app/.build/
 /app/build/
+/app/checks/fixtures/*.png
 /app/web/node_modules/
 node_modules/
 __pycache__/

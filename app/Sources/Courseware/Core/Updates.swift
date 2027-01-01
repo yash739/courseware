@@ -42,8 +42,10 @@ import SwiftUI
         Task {
             let got = await Self.git(s, ["fetch", "--quiet"])
             // With no built-in commit to compare, or one that's since been rewritten, go by what's checked out.
-            var new = await Self.git(s, ["log", "--format=%s", "\(Self.commit)..@{upstream}"])
-            if new.code != 0 { new = await Self.git(s, ["log", "--format=%s", "HEAD..@{upstream}"]) }
+            // Only changes to what this app is made of count: the repository also holds the Windows app.
+            let parts = ["--", "app", "tools", "install.sh"]
+            var new = await Self.git(s, ["log", "--format=%s", "\(Self.commit)..@{upstream}"] + parts)
+            if new.code != 0 { new = await Self.git(s, ["log", "--format=%s", "HEAD..@{upstream}"] + parts) }
             let lines = new.text.split(separator: "\n").map(String.init)
             withAnimation(Ease.swap) {
                 if got.code != 0 || new.code != 0 {

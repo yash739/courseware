@@ -42,7 +42,7 @@ updates)
     (cd "$U/project" && "${G[@]}" init -q && "${G[@]}" add -A && "${G[@]}" commit -qm "First version")
     git clone -q "$U/project" "$U/mine"; (cd "$U/mine/app" && ./build.sh test >/dev/null 2>"$U/build.log") || { tail -5 "$U/build.log"; exit 1; }
     cp -R "$U/mine/app/build/Courseware Test.app" "$U/apps/"; A="$U/apps/Courseware Test.app"
-    echo "A new line" >>"$U/project/README.md"; (cd "$U/project" && "${G[@]}" commit -qam "Something new")
+    echo "# A new line" >>"$U/project/tools/add_course.py"; (cd "$U/project" && "${G[@]}" commit -qam "Something new")
     mkdir -p "$U/v" "$U/d"; "$A/Contents/MacOS/Courseware" --check-update -source "$U/mine" -vault "$U/v" -data "$U/d" -root "$U/root" -mute 1 -ApplePersistenceIgnoreState YES 2>/dev/null || true
     if [ "$(plutil -extract CoursewareCommit raw "$A/Contents/Info.plist")" = "$(git -C "$U/project" rev-parse HEAD)" ] && codesign -v "$A"; then echo "updates: no problems"; else echo "FAIL: the app didn't update"; exit 1; fi ;;
 pictures)

@@ -10,7 +10,7 @@ There's no account, no server and nothing to pay. Courses come straight from MIT
 You need a Mac with an Apple chip (M1 or later) and macOS 26 or later. In Terminal:
 
 ```bash
-git clone PROJECT_URL ~/courseware-code && ~/courseware-code/install.sh
+git clone https://github.com/yash739/courseware ~/courseware-code && ~/courseware-code/install.sh
 ```
 
 If your Mac offers to install Apple's free command line tools, click Install, wait for it to finish, and run the line again.
@@ -79,3 +79,6 @@ Your progress is in `~/Library/Application Support/Courseware/progress.json`.
 
 The courses are MIT OpenCourseWare's, under [CC BY-NC-SA 4.0](https://ocw.mit.edu/terms). None of them are in this
 repository, and Courseware isn't endorsed by MIT.
+
+The code is under the [MIT licence](LICENSE), which covers the code only, not MIT's courses. The licences of the libraries
+inside it are in [app/LICENSES.txt](app/LICENSES.txt).

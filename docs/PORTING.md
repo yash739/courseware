@@ -142,7 +142,7 @@ Each step is useful by itself, so it's fine to stop after any of them.
 
 - **A name** that isn't MIT's and isn't taken.
 - **Whose name is on it**, yours or a pen name. It's hard to change after the first public release.
-- **Open source or not.** Opening it invites help and suits the material. MIT or Apache 2.0 would be simple choices for the code.
+- **Open source:** yes, decided 1 January 2027, under the MIT licence.
 
 ## Sources
 
