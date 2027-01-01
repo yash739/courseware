@@ -1,0 +1,25 @@
+# Sets up the handwriting reader on a Windows machine, as a person would, and reads a page with it. It downloads about 3 GB, so it
+# runs only when the reader changes, or when asked.
+name: Windows reader
+on:
+  push:
+    paths: ["tools/handwriting/**", ".github/workflows/reader.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: reader-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  read:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up the reader and read a page
+        shell: powershell
+        run: |
+          powershell -NonInteractive -ExecutionPolicy Bypass -File tools\handwriting\setup.ps1 -Root "$env:RUNNER_TEMP\reader" -Yes -Cpu
+          if ($LASTEXITCODE) { throw "reader setup failed" }
+          & "$env:RUNNER_TEMP\reader\tools\handwriting\env\Scripts\python.exe" -X utf8 "$env:RUNNER_TEMP\reader\tools\handwriting\backend_torch.py" test "$env:RUNNER_TEMP\reader-test"
+          if ($LASTEXITCODE) { throw "the reader didn't read the page" }

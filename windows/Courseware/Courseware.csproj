@@ -26,5 +26,7 @@
     <Content Include="..\..\app\Resources\cards\**\*" Link="web\cards\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\app\Resources\room\**\*" Link="web\room\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\tools\*.py" Link="tools\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Reading pages: the scripts, and the setup that fetches Python, PyTorch and the models when asked. -->
+    <Content Include="..\..\tools\handwriting\*.py;..\..\tools\handwriting\setup.ps1" Link="tools\handwriting\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

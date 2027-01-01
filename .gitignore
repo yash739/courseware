@@ -27,3 +27,6 @@ __pycache__/
 .DS_Store
 .swiftpm/
 /tools/handwriting/tectonic
+/tools/handwriting/*.exe
+/tools/handwriting/ready
+/tools/handwriting/.cache/

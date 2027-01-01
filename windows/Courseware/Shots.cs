@@ -97,7 +97,7 @@ public static class Shots
             foreach (var (name, make) in new (string, Func<Microsoft.UI.Xaml.UIElement>)[]
             {
                 ("5-calendar", () => new CalendarPage(main)), ("6-cards", () => new CardsPage(main)), ("7-work", () => new WorkPage(main)),
-                ("8-bookmarks", () => new BookmarksPage(main)), ("9-store", () => new StorePage(main)), ("10-course", () => new CoursePage(main, course)), ("11-notes", () => new NotesPage(main, null, null)), ("12-together", () => new TogetherPage(main)),
+                ("8-bookmarks", () => new BookmarksPage(main)), ("9-store", () => new StorePage(main)), ("10-course", () => new CoursePage(main, course)), ("11-notes", () => new NotesPage(main, null, null)), ("12-together", () => new TogetherPage(main)), ("13-who", () => new WhoPage(null, _ => { })),
             })
             {
                 main.Go(make);
@@ -117,6 +117,14 @@ public static class Shots
                 await Photograph("theme-" + theme + "-lesson");
             }
             main.Wear("system");
+            main.Size(1);
+            main.Size(1);
+            main.Open(course, lesson);
+            await Task.Delay(6000);
+            await Photograph("zoom-lesson");
+            main.Home();
+            await Photograph("zoom-home");
+            main.Size(0);
         }
         catch (Exception e) { Ok("the run finishes", false, e.ToString()); }
         var log = Path.Combine(Places.Data, "errors.log");

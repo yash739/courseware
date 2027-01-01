@@ -1,6 +1,6 @@
 # Builds Courseware on this PC, puts it in your Start menu and opens it. Run it again at any time: your notes aren't touched.
 #   powershell -ExecutionPolicy Bypass -File install.ps1
-param([switch]$Update)
+param([switch]$Update, [switch]$Tex)
 $ErrorActionPreference = "Stop"
 $code = $PSScriptRoot
 $app = Join-Path $env:LOCALAPPDATA "Programs\Courseware"
@@ -30,6 +30,8 @@ if ($Update) {
     if ($LASTEXITCODE) { Stop-Here "You've changed the code on this PC, so it can't be updated by itself. Merge the changes in $code, then run this again." }
 }
 
+# someone with a password: a second, windowless copy locks their folder after the app closes
+if ($Update) { Wait-Process -Name Courseware -Timeout 120 -ErrorAction SilentlyContinue }
 if (Get-Process Courseware -ErrorAction SilentlyContinue) { Stop-Here "Close Courseware, then run this again." }
 Write-Host "Building Courseware. The first time takes a few minutes."
 $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "ARM64" } else { "x64" }
@@ -40,6 +42,30 @@ if ($LASTEXITCODE) { Stop-Here "The build failed, so any version you had is stil
 Set-Content -Path "$new\source.txt" -Value $code -Encoding utf8
 if (Test-Path $app) { Remove-Item $app -Recurse -Force }
 Move-Item $new $app
+
+# LaTeX notes become PDFs with two free tools, kept beside your courses so updates don't fetch them again.
+$tools = Join-Path $env:USERPROFILE "Courseware\tools\handwriting"
+if (-not (Test-Path "$tools\tectonic.exe") -or -not (Test-Path "$tools\pandoc.exe")) {
+    $want = [bool]$Tex
+    if (-not $want -and -not $Update) {
+        try { $want = (Read-Host "Add Tectonic and Pandoc, so LaTeX notes can become PDFs? About 50 MB, free (y/n)") -eq "y" } catch { $want = $false }
+    }
+    if ($want) {
+        $ProgressPreference = "SilentlyContinue"
+        New-Item -ItemType Directory -Force $tools | Out-Null
+        $temp = Join-Path $env:TEMP "courseware-tools"
+        if (Test-Path $temp) { Remove-Item $temp -Recurse -Force }
+        New-Item -ItemType Directory -Force $temp | Out-Null
+        try {
+            Invoke-WebRequest -UseBasicParsing "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/tectonic-0.17.0-x86_64-pc-windows-msvc.zip" -OutFile "$temp\tectonic.zip"
+            Invoke-WebRequest -UseBasicParsing "https://github.com/jgm/pandoc/releases/download/3.15/pandoc-3.15-windows-x86_64.zip" -OutFile "$temp\pandoc.zip"
+            Expand-Archive "$temp\tectonic.zip" "$temp\tectonic" -Force
+            Expand-Archive "$temp\pandoc.zip" "$temp\pandoc" -Force
+            foreach ($n in "tectonic.exe", "pandoc.exe") { Copy-Item (Get-ChildItem $temp -Recurse -Filter $n | Select-Object -First 1).FullName "$tools\$n" -Force }
+        } catch { Write-Host "They couldn't be downloaded, so LaTeX notes won't make PDFs yet. Run this again to retry." }
+        Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
 
 $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\Courseware.lnk"))
 $link.TargetPath = "$app\Courseware.exe"

@@ -27,11 +27,25 @@ public sealed class Library
             Passages = await Task.Run(() => Json.List<Passage>(Path.Combine(Places.Root, "search.json")));
         }
         catch (Exception e) { Places.Log("The course list couldn't be read: " + e.Message); }
+        // The files of every course are shared; which are yours is not. The first person starts with all of them, anyone else with none.
+        if (Progress.Mine is null)
+        {
+            if (Places.Me.Id != People.First) { Progress.SetMine([]); Progress.Save(); }
+            else if (Everyones.Count > 0 && Places.Everyone.All(Places.FirstName).Count > 1) { Progress.SetMine(Everyones.Select(c => c.Id)); Progress.Save(); }
+        }
         var mine = Progress.Mine;
         Courses = mine is null ? Everyones : [.. Everyones.Where(c => mine.Contains(c.Id))];
         lessons = [];
         foreach (var c in Courses)
             foreach (var l in c.Lessons) lessons[l.Id] = (c, l);
+    }
+
+    /// From the moment there's a second person, each list stands on its own.
+    public void SettleCourses()
+    {
+        if (Progress.Mine is not null) return;
+        Progress.SetMine(Courses.Select(c => c.Id));
+        Progress.Save();
     }
 
     public (Course Course, Lesson Lesson)? Find(string lesson) => lessons.TryGetValue(lesson, out var x) ? x : null;

@@ -62,10 +62,18 @@ jobs:
       - name: Install it the way a person would, and run the installed copy
         shell: powershell
         run: |
-          powershell -NonInteractive -ExecutionPolicy Bypass -File install.ps1
+          powershell -NonInteractive -ExecutionPolicy Bypass -File install.ps1 -Tex
           if ($LASTEXITCODE) { throw "install.ps1 failed" }
           $app = "$env:LOCALAPPDATA\Programs\Courseware\Courseware.exe"
           if (-not (Test-Path $app)) { throw "The app wasn't installed" }
+          $tools = "$env:USERPROFILE\Courseware\tools\handwriting"
+          foreach ($n in "tectonic.exe", "pandoc.exe") { if (-not (Test-Path "$tools\$n")) { throw "$n wasn't installed" } }
+          # a LaTeX note with maths has to come out as a PDF
+          $t = "${{ runner.temp }}\tex"; New-Item -ItemType Directory -Force $t | Out-Null
+          Set-Content "$t\a.tex" '\documentclass{article}\usepackage{amsmath,graphicx}\begin{document}Options: $C-P=S-Ke^{-rT}$\end{document}'
+          & "$tools\tectonic.exe" "$t\a.tex"
+          if (-not (Test-Path "$t\a.pdf")) { throw "Tectonic made no PDF" }
+          & "$tools\pandoc.exe" --version | Select-Object -First 1
           if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Courseware.lnk")) { throw "No Start menu shortcut" }
           Get-Process Courseware -ErrorAction SilentlyContinue | Stop-Process
           Start-Sleep 2
