@@ -26,9 +26,10 @@ else has a copy. Time Machine covers both.
 
 ## Windows (early preview)
 
-A native Windows app is being built. It adds courses, plays lectures beside their slides, saves notes and searches. It doesn't
-yet have flashcards, the calendar, themes, pen writing or handwriting reading. It passes automated checks on GitHub's Windows
-machines, but no person has tried it on a PC yet. In PowerShell:
+A native Windows app with the Mac app's pages: courses, lectures with slides and transcript, notes, pen writing, flashcards,
+calendar, problem sets, bookmarks, focus timer, study rooms and themes. Not there yet: profiles for several people, reading
+handwriting into text, and larger or smaller text. Making PDFs from LaTeX needs Tectonic installed by hand. It passes automated
+checks on GitHub's Windows machines, but no person has tried it on a PC yet. In PowerShell:
 
 ```powershell
 git clone -b windows-preview https://github.com/yash739/courseware $HOME\courseware-code; powershell -ExecutionPolicy Bypass -File $HOME\courseware-code\install.ps1

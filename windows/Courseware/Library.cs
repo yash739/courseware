@@ -5,40 +5,65 @@ namespace Courseware.App;
 /// The courses on this PC and your progress through them.
 public sealed class Library
 {
+    public List<Course> Everyones { get; private set; } = [];
     public List<Course> Courses { get; private set; } = [];
     public List<Passage> Passages { get; private set; } = [];
     public Progress Progress { get; } = new(Path.Combine(Places.Data, "progress.json"));
+    public Settings Settings { get; } = new(Path.Combine(Places.Data, "settings.json"));
+    public Deck Deck { get; } = new(Places.Vault);
+    private Dictionary<string, (Course Course, Lesson Lesson)> lessons = [];
+
+    /// While you focus, one course is open and the rest are locked.
+    public string? Locked { get; set; }
+    public bool Shut(Course c) => Locked is not null && Locked != c.Id;
+    public List<Course> Near => Locked is null ? Courses : [.. Courses.Where(c => c.Id == Locked)];
 
     public async Task Reload()
     {
         Directory.CreateDirectory(Places.Library);
         try
         {
-            Courses = await Task.Run(() => Json.List<Course>(Path.Combine(Places.Root, "catalog.json")));
+            Everyones = await Task.Run(() => Json.List<Course>(Path.Combine(Places.Root, "catalog.json")));
             Passages = await Task.Run(() => Json.List<Passage>(Path.Combine(Places.Root, "search.json")));
         }
         catch (Exception e) { Places.Log("The course list couldn't be read: " + e.Message); }
+        var mine = Progress.Mine;
+        Courses = mine is null ? Everyones : [.. Everyones.Where(c => mine.Contains(c.Id))];
+        lessons = [];
+        foreach (var c in Courses)
+            foreach (var l in c.Lessons) lessons[l.Id] = (c, l);
     }
 
-    public (Course Course, Lesson Lesson)? Find(string lesson)
+    public (Course Course, Lesson Lesson)? Find(string lesson) => lessons.TryGetValue(lesson, out var x) ? x : null;
+
+    // what the sidebar and Home say about courses
+    public double Used(Course c) => Math.Max(Progress.Opened(c.Id), c.Lessons.Select(l => Progress.Seen(l.Id)).DefaultIfEmpty(0).Max());
+    public bool Completed(Course c) => c.Lessons.Any() && c.Lessons.All(l => Progress.Done(l.Id));
+    /// Unfinished courses used in the last week. They keep their order, so a row never moves as it's clicked.
+    public List<Course> Recent => [.. Courses.Where(c => !Completed(c) && Used(c) > Progress.Now - 7 * 86400)];
+    public double Left(Course c) => c.Lessons.Where(l => !Progress.Done(l.Id))
+        .Sum(l => Math.Max((l.Seconds ?? 0) - Math.Max(Progress.Position(l.Id) - (l.Video?.Start ?? 0), 0), 0));
+    public List<(Course Course, Lesson Lesson)> Watching => [.. lessons.Values.Where(x => !Progress.Done(x.Lesson.Id) && Progress.Seen(x.Lesson.Id) > 0).OrderByDescending(x => Progress.Seen(x.Lesson.Id))];
+    public Lesson? Neighbour(Course c, Lesson l, int step)
     {
-        foreach (var c in Courses)
-            foreach (var l in c.Lessons)
-                if (l.Id == lesson) return (c, l);
+        var all = c.Lessons.ToList();
+        var i = all.FindIndex(x => x.Id == l.Id);
+        return i >= 0 && i + step >= 0 && i + step < all.Count ? all[i + step] : null;
+    }
+    /// Where you were: the lesson watched most recently, or the first one not done.
+    public (Course Course, Lesson Lesson)? Now()
+    {
+        var watching = Watching.Where(x => !Shut(x.Course)).ToList();
+        if (watching.Count > 0) return watching[0];
+        foreach (var c in Near)
+            if (c.Lessons.FirstOrDefault(l => !Progress.Done(l.Id)) is { } l) return (c, l);
         return null;
     }
 
-    /// Where you were: the lesson watched most recently, or the first of the first course.
-    public (Course Course, Lesson Lesson)? Now()
-    {
-        var all = Courses.SelectMany(c => c.Lessons.Select(l => (c, l))).ToList();
-        if (all.Count == 0) return null;
-        var last = all.MaxBy(x => Progress.Seen(x.l.Id));
-        return Progress.Seen(last.l.Id) > 0 ? last : all[0];
-    }
+    public static bool Has(Video v) => v.File is { } f && File.Exists(Places.File(f));
 
-    /// Runs the same importer as the Mac app, passing on what it says.
-    public static async Task<bool> Add(string address, Action<string, string> say)
+    /// Runs the same importer as the Mac app, passing on what it says. `args` is a course address, or --remove and an id.
+    public static async Task<bool> Tool(Action<string, string> say, params string[] args)
     {
         var python = await Python();
         if (python is null)
@@ -53,23 +78,23 @@ public sealed class Library
         };
         foreach (var a in python.Value.Before) start.ArgumentList.Add(a);
         start.ArgumentList.Add(Path.Combine(Places.App, "tools", "add_course.py"));
-        start.ArgumentList.Add(address);
+        foreach (var a in args) start.ArgumentList.Add(a);
         start.Environment["PYTHONUTF8"] = "1";
         start.Environment["PYTHONDONTWRITEBYTECODE"] = "1";
         start.Environment["COURSEWARE_ROOT"] = Places.Root;
         start.Environment["COURSEWARE_APP"] = Environment.ProcessPath;
         Directory.CreateDirectory(Places.Library);
         using var p = Process.Start(start)!;
-        var added = false;
+        var ok = false;
         while (await p.StandardOutput.ReadLineAsync() is { } line)
         {
             var space = line.IndexOf(' ');
             var (kind, rest) = space < 0 ? (line, "") : (line[..space], line[(space + 1)..]);
-            added |= kind == "added";
+            ok |= kind is "added" or "removed";
             say(kind, rest);
         }
         await p.WaitForExitAsync();
-        return added;
+        return ok;
     }
 
     private static async Task<(string File, string[] Before)?> Python()

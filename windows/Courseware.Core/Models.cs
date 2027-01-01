@@ -27,6 +27,7 @@ public sealed record Lesson(string Id, string Title, string By, string Summary, 
 {
     public List<Reading>? Readings { get; init; }
     public string? When { get; init; }
+    public string? Due { get; init; }
 }
 
 /// A line of text that can be found: in a lecture at T seconds, or on page P of document D.

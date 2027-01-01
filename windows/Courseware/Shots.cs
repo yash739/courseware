@@ -91,8 +91,32 @@ public static class Shots
             main.Notice.IsOpen = false;
             main.Go(() => new SearchPage(main, "present value"));
             await Task.Delay(1000);
+            if (main.Shown is SearchPage searched) await searched.Done;
             Ok("search finds things", main.Shown is SearchPage { Count: > 0 });
             await Photograph("4-search");
+            foreach (var (name, make) in new (string, Func<Microsoft.UI.Xaml.UIElement>)[]
+            {
+                ("5-calendar", () => new CalendarPage(main)), ("6-cards", () => new CardsPage(main)), ("7-work", () => new WorkPage(main)),
+                ("8-bookmarks", () => new BookmarksPage(main)), ("9-store", () => new StorePage(main)), ("10-course", () => new CoursePage(main, course)), ("11-notes", () => new NotesPage(main, null, null)), ("12-together", () => new TogetherPage(main)),
+            })
+            {
+                main.Go(make);
+                await Task.Delay(1500);
+                Ok(name + " opens", main.Shown is not null);
+                await Photograph(name);
+            }
+            foreach (var theme in new[] { "ember", "neon", "paper" })
+            {
+                main.Home();
+                await Task.Delay(500);
+                main.Wear(theme);
+                await Task.Delay(1500);
+                await Photograph("theme-" + theme);
+                main.Open(course, lesson);
+                await Task.Delay(6000);
+                await Photograph("theme-" + theme + "-lesson");
+            }
+            main.Wear("system");
         }
         catch (Exception e) { Ok("the run finishes", false, e.ToString()); }
         var log = Path.Combine(Places.Data, "errors.log");

@@ -23,6 +23,8 @@
   <ItemGroup>
     <!-- The notes editor and the course tools are the same ones the Mac app uses. -->
     <Content Include="..\..\app\Resources\editor\**\*" Link="web\editor\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\app\Resources\cards\**\*" Link="web\cards\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\app\Resources\room\**\*" Link="web\room\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\tools\*.py" Link="tools\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
