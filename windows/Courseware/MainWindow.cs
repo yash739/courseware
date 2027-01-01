@@ -69,7 +69,16 @@ public sealed class MainWindow : Window
         Grid.SetRow(host, 1);
         content.Children.Add(host);
         nav.Content = content;
+        Root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(32) });
+        Root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        var bar = new Grid { Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent) };
+        bar.Children.Add(new TextBlock { Text = "Courseware", FontSize = 12, Opacity = 0.7, Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+        Root.Children.Add(bar);
+        Grid.SetRow(nav, 1);
         Root.Children.Add(nav);
+        nav.PaneTitle = "";
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(bar);
         Content = Root;
         Shortcut(VirtualKey.Left, VirtualKeyModifiers.Menu, Back);
         Shortcut(VirtualKey.Number1, VirtualKeyModifiers.Control, Home);
@@ -118,6 +127,19 @@ public sealed class MainWindow : Window
     }
 
     public void Pane(bool open) => nav.IsPaneOpen = open;
+
+    /// The window's own buttons sit on the theme's colour.
+    public void TitleColours(Theme t)
+    {
+        var bar = AppWindow.TitleBar;
+        var ink = t.Dark == true ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
+        bar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
+        bar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+        if (t.Id == "system") { bar.ButtonForegroundColor = null; bar.ButtonHoverForegroundColor = null; bar.ButtonHoverBackgroundColor = null; return; }
+        bar.ButtonForegroundColor = ink;
+        bar.ButtonHoverForegroundColor = ink;
+        bar.ButtonHoverBackgroundColor = Windows.UI.Color.FromArgb(70, Theme.Rgb(t.Accent).R, Theme.Rgb(t.Accent).G, Theme.Rgb(t.Accent).B);
+    }
 
     /// The sidebar: where you can go, then the courses used this week and the ones finished.
     public void Courses()

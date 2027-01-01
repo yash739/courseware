@@ -66,6 +66,7 @@ public sealed class Room(MainWindow main)
             // a web page has to be in the window to run, so this one is there but can't be seen or clicked
             var view = new WebView2 { Width = 1, Height = 1, Opacity = 0, IsHitTestVisible = false, IsTabStop = false, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom };
             web = view;
+            Grid.SetRow(view, 1);
             main.Root.Children.Add(view);
             await view.EnsureCoreWebView2Async();
             var core = view.CoreWebView2;

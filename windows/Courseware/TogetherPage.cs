@@ -40,7 +40,7 @@ public sealed class TogetherPage : UserControl, ILeave
         {
             if (r.Phase == Room.Phases.Ended) room.Children.Add(Ui.Body(r.Why));
             room.Children.Add(Ui.Quiet("Whoever plays, pauses or skips moves the whole group. Nothing but the lecture position, names and the call link is sent."));
-            var name = new TextBox { PlaceholderText = "Your name, as others will see it", Width = 300, Text = main.Library.Settings.Text("roomName", Environment.UserName) };
+            var name = new TextBox { PlaceholderText = "Your name, as others will see it", Width = 300, HorizontalAlignment = HorizontalAlignment.Left, Text = main.Library.Settings.Text("roomName", Environment.UserName) };
             var code = new TextBox { PlaceholderText = "k7mx-p3qa", Width = 160 };
             room.Children.Add(name);
             room.Children.Add(Ui.Row(8, Ui.Button("Start a Room", () => { main.Library.Settings.Set("roomName", name.Text); _ = r.Start(name.Text); }, true),

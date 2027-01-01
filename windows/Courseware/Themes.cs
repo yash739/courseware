@@ -55,6 +55,9 @@ public sealed record Theme(string Id, string Name, bool? Dark, uint Accent, uint
         "AccentFillColorDefaultBrush", "AccentFillColorSecondaryBrush", "AccentFillColorTertiaryBrush", "AccentTextFillColorPrimaryBrush",
         "SystemAccentColor", "SystemAccentColorLight1", "SystemAccentColorLight2", "SystemAccentColorLight3", "SystemAccentColorDark1", "SystemAccentColorDark2", "SystemAccentColorDark3",
         "NavigationViewDefaultPaneBackground", "NavigationViewExpandedPaneBackground", "NavigationViewContentBackground", "NavigationViewContentGridBorderBrush",
+        "AccentButtonBackground", "AccentButtonBackgroundPointerOver", "AccentButtonBackgroundPressed", "AccentButtonForeground", "AccentButtonForegroundPointerOver", "AccentButtonForegroundPressed",
+        "CheckBoxCheckBackgroundFillChecked", "CheckBoxCheckBackgroundFillCheckedPointerOver", "CheckBoxCheckBackgroundFillCheckedPressed", "CheckBoxCheckBackgroundStrokeChecked", "CheckBoxCheckBackgroundStrokeCheckedPointerOver",
+        "ProgressBarForeground", "ProgressRingForegroundThemeBrush", "SliderTrackValueFill", "SliderThumbBackground", "SelectorBarItemSelectionIndicatorFill", "NavigationViewSelectionIndicatorForeground", "ToggleButtonBackgroundChecked", "ToggleButtonBackgroundCheckedPointerOver",
         "TextControlBackground", "TextControlBackgroundPointerOver", "TextControlBackgroundFocused", "ComboBoxBackground", "ContentDialogBackground", "FlyoutPresenterBackground", "MenuFlyoutPresenterBackground",
     ];
 
@@ -80,6 +83,10 @@ public sealed record Theme(string Id, string Name, bool? Dark, uint Accent, uint
             r["AccentFillColorSecondaryBrush"] = B(Mix(accent, page, 0.1));
             r["AccentFillColorTertiaryBrush"] = B(Mix(accent, page, 0.2));
             r["AccentTextFillColorPrimaryBrush"] = B(t.Dark == true ? Mix(accent, Colors.White, 0.45) : accent);
+            foreach (var k in new[] { "AccentButtonBackground", "CheckBoxCheckBackgroundFillChecked", "CheckBoxCheckBackgroundStrokeChecked", "ProgressBarForeground", "ProgressRingForegroundThemeBrush", "SliderTrackValueFill", "SliderThumbBackground", "SelectorBarItemSelectionIndicatorFill", "NavigationViewSelectionIndicatorForeground", "ToggleButtonBackgroundChecked" }) r[k] = B(accent);
+            foreach (var k in new[] { "AccentButtonBackgroundPointerOver", "CheckBoxCheckBackgroundFillCheckedPointerOver", "CheckBoxCheckBackgroundStrokeCheckedPointerOver", "ToggleButtonBackgroundCheckedPointerOver" }) r[k] = B(Mix(accent, Colors.White, 0.12));
+            foreach (var k in new[] { "AccentButtonBackgroundPressed", "CheckBoxCheckBackgroundFillCheckedPressed" }) r[k] = B(Mix(accent, Colors.Black, 0.15));
+            foreach (var k in new[] { "AccentButtonForeground", "AccentButtonForegroundPointerOver", "AccentButtonForegroundPressed" }) r[k] = B(Colors.White);
             r["SystemAccentColor"] = accent;
             r["SystemAccentColorLight1"] = Mix(accent, Colors.White, 0.15);
             r["SystemAccentColorLight2"] = Mix(accent, Colors.White, 0.35);
@@ -105,19 +112,6 @@ public sealed record Theme(string Id, string Name, bool? Dark, uint Accent, uint
         var want = t.Dark is { } d ? d ? ElementTheme.Dark : ElementTheme.Light : ElementTheme.Default;
         root.RequestedTheme = want == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
         root.RequestedTheme = want;
-        // the title bar belongs to the theme too
-        var bar = main.AppWindow.TitleBar;
-        if (t.Id != "system")
-        {
-            Color side = Rgb(t.Side), ink = t.Dark == true ? Colors.White : Colors.Black;
-            bar.BackgroundColor = side; bar.InactiveBackgroundColor = side; bar.ButtonBackgroundColor = side; bar.ButtonInactiveBackgroundColor = side;
-            bar.ForegroundColor = ink; bar.ButtonForegroundColor = ink; bar.InactiveForegroundColor = ink;
-            bar.ButtonHoverBackgroundColor = Mix(side, Rgb(t.Accent), 0.3); bar.ButtonHoverForegroundColor = ink;
-        }
-        else
-        {
-            bar.BackgroundColor = null; bar.InactiveBackgroundColor = null; bar.ButtonBackgroundColor = null; bar.ButtonInactiveBackgroundColor = null;
-            bar.ForegroundColor = null; bar.ButtonForegroundColor = null; bar.InactiveForegroundColor = null; bar.ButtonHoverBackgroundColor = null; bar.ButtonHoverForegroundColor = null;
-        }
+        main.TitleColours(t);
     }
 }

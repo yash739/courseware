@@ -23,6 +23,7 @@ public sealed class Focus
         Bar.Children.Add(label);
         Bar.Children.Add(sub);
         Bar.Children.Add(buttons);
+        Redraw();
     }
 
     private double Minutes(string key, double otherwise) => main.Library.Settings.Number(key, otherwise) * 60;
