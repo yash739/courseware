@@ -53,7 +53,7 @@ public sealed class MainWindow : Window
         back.Invoked += (_, a) => { a.Handled = true; Back(); };
         Root.KeyboardAccelerators.Add(back);
         Root.PointerPressed += (_, a) => { if (a.GetCurrentPoint(Root).Properties.IsXButton1Pressed) Back(); };
-        AppWindow.Closing += (_, a) => { a.Cancel = true; _ = Quit(); };
+        AppWindow.Closing += (window, a) => { a.Cancel = true; _ = Quit(); };
         Ready = Start();
     }
 
