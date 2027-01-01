@@ -14,6 +14,7 @@ public sealed class LessonPage : UserControl, ILeave
     private readonly MainWindow main;
     private readonly Lesson lesson;
     private readonly MediaPlayer? player;
+    private readonly MediaPlayerElement view = new() { AreTransportControlsEnabled = true };
     private readonly WebView2 slides = new(), editor = new();
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private readonly TextBlock caption = Ui.Body("");
@@ -71,7 +72,6 @@ public sealed class LessonPage : UserControl, ILeave
             var at = time ?? main.Library.Progress.Position(lesson.Id);
             if (at < v.Start || (v.End is { } end && at > end - 5)) at = v.Start;
             var local = v.File is { } f && File.Exists(Places.File(f));
-            var view = new MediaPlayerElement { AreTransportControlsEnabled = true };
             player = new MediaPlayer { AutoPlay = false };
             view.SetMediaPlayer(player);
             player.MediaOpened += (s, _) => { s.PlaybackSession.Position = TimeSpan.FromSeconds(at); videoOpened.TrySetResult(true); };
@@ -198,6 +198,11 @@ public sealed class LessonPage : UserControl, ILeave
         }
         catch (Exception e) { Places.Log("Saving on the way out: " + e.Message); }
         player?.Pause();
+    }
+
+    public void Release()
+    {
+        view.SetMediaPlayer(null);
         player?.Dispose();
         editor.Close();
         slides.Close();

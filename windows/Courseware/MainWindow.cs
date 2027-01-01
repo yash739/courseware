@@ -6,8 +6,8 @@ using Windows.System;
 
 namespace Courseware.App;
 
-/// A page that has something to save or stop when you leave it.
-public interface ILeave { Task Leave(); }
+/// A page that has something to save when you leave it, and things to let go of once it's gone.
+public interface ILeave { Task Leave(); void Release(); }
 
 public sealed class MainWindow : Window
 {
@@ -75,12 +75,21 @@ public sealed class MainWindow : Window
 
     public async void Go(Func<UIElement> page, bool remember = true)
     {
-        if (Shown is ILeave leaving) await leaving.Leave();
-        Library.Progress.Save();
-        if (remember && here is not null) past.Push(here);
-        here = page;
-        host.Content = page();
+        await turn.WaitAsync();   // one change of page at a time
+        try
+        {
+            var leaving = Shown as ILeave;
+            if (leaving is not null) await leaving.Leave();
+            Library.Progress.Save();
+            if (remember && here is not null) past.Push(here);
+            here = page;
+            host.Content = page();
+            leaving?.Release();       // only once it's off the screen
+        }
+        catch (Exception e) { Places.Log("Changing page: " + e); }
+        finally { turn.Release(); }
     }
+    private readonly SemaphoreSlim turn = new(1);
     /// Saves what's being typed and where you were, then ends the program. Closing the window alone can leave it running.
     public async Task Quit()
     {
