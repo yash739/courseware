@@ -3,6 +3,7 @@
 #
 #   checks/run.sh                     everything that needs no window: notes, pad, ink, people, focus, sharing, rooms, the library
 #   checks/run.sh pictures [theme]    photographs the pages in a background window, into build/checks/pictures
+#   checks/run.sh updates             takes an update from a throwaway repository, start to finish (about two minutes)
 #   checks/run.sh fullscreen [theme]  waits until the Mac is idle, then takes over the screen for about four seconds
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -34,6 +35,16 @@ all)
     if [ -s "$W/new/out/home.png" ] && /usr/bin/python3 "$W/new/Courseware/tools/add_course.py" >/dev/null && [ "$("$BIN" --pdf-text "$FIX/paper.pdf" 2>/dev/null | wc -w)" -gt 50 ]; then echo "new Mac: no problems"; else echo "FAIL: a new Mac doesn't set itself up"; fi >"$W/new.log"
     wait; L=("$W"/{notes,room,library,new}.log); cat "${L[@]}"
     if grep -q "FAIL\|PROBLEMS" "${L[@]}" || [ "$(grep -l "no problems" "${L[@]}" | wc -l)" -ne 4 ]; then echo "Something failed."; exit 1; fi; echo "All good." ;;
+updates)
+    U="$W/updates"; rm -rf "$U"; mkdir -p "$U/apps"; G=(git -c user.name=check -c user.email=check@example.invalid -c init.defaultBranch=main)
+    # What's in this folder now, committed or not, as a project someone else could clone.
+    mkdir "$U/project"; (cd "$ROOT" && git ls-files -co --exclude-standard -z | xargs -0 tar cf -) | tar xf - -C "$U/project"
+    (cd "$U/project" && "${G[@]}" init -q && "${G[@]}" add -A && "${G[@]}" commit -qm "First version")
+    git clone -q "$U/project" "$U/mine"; (cd "$U/mine/app" && ./build.sh test >/dev/null 2>"$U/build.log") || { tail -5 "$U/build.log"; exit 1; }
+    cp -R "$U/mine/app/build/Courseware Test.app" "$U/apps/"; A="$U/apps/Courseware Test.app"
+    echo "A new line" >>"$U/project/README.md"; (cd "$U/project" && "${G[@]}" commit -qam "Something new")
+    mkdir -p "$U/v" "$U/d"; "$A/Contents/MacOS/Courseware" --check-update -source "$U/mine" -vault "$U/v" -data "$U/d" -root "$U/root" -mute 1 -ApplePersistenceIgnoreState YES 2>/dev/null || true
+    if [ "$(plutil -extract CoursewareCommit raw "$A/Contents/Info.plist")" = "$(git -C "$U/project" rev-parse HEAD)" ] && codesign -v "$A"; then echo "updates: no problems"; else echo "FAIL: the app didn't update"; exit 1; fi ;;
 pictures)
     ./build.sh test >/dev/null; O="$W/pictures"; rm -rf "$O" "$W/tour"; mkdir -p "$O" "$W/tour"; python3 checks/seed.py "$W/tour"; : >"$W/tour.log"
     for t in found looks lock panes; do
@@ -45,5 +56,5 @@ fullscreen)
     until [ "$(idle)" -ge 15 ]; do sleep 2; done
     open -n --stdout "$W/full.log" "build/Courseware Test.app" --args -out "$W" -vault "$W/v3" -data "$W/d3" -root "$ROOT" -mute 1 -theme "$THEME" -ApplePersistenceIgnoreState YES --check-full
     for _ in $(seq 20); do sleep 1; grep -q "full screen:\|no window" "$W/full.log" && break; done; grep "lights\|full screen" "$W/full.log"; echo "The picture is $W/full.png" ;;
-*) sed -n '2,6p' "$0"; exit 2 ;;
+*) sed -n '2,7p' "$0"; exit 2 ;;
 esac

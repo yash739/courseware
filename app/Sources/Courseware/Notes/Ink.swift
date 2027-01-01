@@ -25,14 +25,20 @@ final class InkStroke: Codable, @unchecked Sendable {
         let k = try d.container(keyedBy: Key.self), v = try k.decode([Int].self, forKey: .p)
         self.init(
             marker: try k.decodeIfPresent(Bool.self, forKey: .m) ?? false, color: try k.decode(Int.self, forKey: .c),
-            pts: stride(from: 0, to: v.count - 2, by: 3).map { SIMD3(Float(v[$0]), Float(v[$0 + 1]), Float(v[$0 + 2])) / 20 })
+            pts: stride(from: 0, to: v.count - 2, by: 3).map { (i: Int) -> SIMD3<Float> in
+                let x = Float(v[i]), y = Float(v[i + 1]), z = Float(v[i + 2])
+                return SIMD3<Float>(x, y, z) / 20
+            })
     }
     func encode(to e: Encoder) throws {
         var k = e.container(keyedBy: Key.self)
         if marker { try k.encode(true, forKey: .m) }
         try k.encode(color, forKey: .c)
-        try k.encode(
-            pts.flatMap { [Int(($0.x * 20).rounded()), Int(($0.y * 20).rounded()), Int(($0.z * 20).rounded())] }, forKey: .p)
+        let flat: [Int] = pts.flatMap { (q: SIMD3<Float>) -> [Int] in
+            let r = (q * 20).rounded(.toNearestOrAwayFromZero)
+            return [Int(r.x), Int(r.y), Int(r.z)]
+        }
+        try k.encode(flat, forKey: .p)
     }
 
     /// The shape of the ink: a smooth curve through the points, as wide at each as the pen was pressed.

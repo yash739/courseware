@@ -13,6 +13,7 @@ struct Home: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 30) {
+                UpdateNotice()
                 if let l = now {
                     ViewThatFits(in: .horizontal) {
                         HStack(alignment: .top, spacing: 20) {

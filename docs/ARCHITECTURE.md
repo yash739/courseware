@@ -39,6 +39,7 @@ One of each lives for as long as the window does, and every view gets them from 
 | `Vault` | The list of notes, rebuilt whenever a file in the vault changes |
 | `Editor` | The one rich-text editor: a web page that moves between screens, because starting one is slow |
 | `Paper` | Reading pages into text, compiling PDFs, converting between Markdown and LaTeX |
+| `Updates` | Fetches new code from git, builds it here, and swaps the app in as it closes |
 | `Player`, `Downloads` | What's playing, and video files |
 | `Deck`, `Focus`, `Store`, `Room` | Flashcards, the timer, MIT's course list, the study room |
 

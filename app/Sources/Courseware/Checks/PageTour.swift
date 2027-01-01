@@ -284,6 +284,13 @@ import WebKit
             for _ in 0..<60 where !lib.searchReady { await rest(0.1) }
             lib.route = .home
             await snap("bar-home", 1.5)
+            Updates.shared.stage = .ready(["Search inside your handwritten notes", "Fix slides that opened on the wrong page"])
+            await snap("update-ready")
+            Updates.shared.stage = .building
+            await snap("update-building", 0.6)
+            Updates.shared.stage = .failed("Couldn't reach the project's page. Check your connection, then try again.")
+            await snap("update-failed", 0.6)
+            Updates.shared.stage = .none
             lib.query = "arbitrage"
             await snap("found-all", 2)
             w.setContentSize(NSSize(width: 900, height: 640))

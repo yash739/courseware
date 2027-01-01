@@ -9,14 +9,16 @@ browsers. Wrapping the same code then gives each one a proper app. Keep the Mac 
 
 ```
                      ┌── website (any browser, installable) ──► try it with no install
-  web app ───────────┼── Windows app      (Tauri)
+  web app ───────────┤
   (TypeScript)       ├── Android tablet and phone  (Capacitor)
                      └── Android TV       (Capacitor, its own remote-friendly screens)
 
   Swift app ─────────┬── Mac              (today)
                      └── iPad and iPhone  (share Core, Search, Study; new views; Apple Pencil)
 
-  both read and write the files in FORMATS.md
+  C# app ────────────── Windows          (WinUI 3; built with the free .NET SDK, no Visual Studio)
+
+  all of them read and write the files in FORMATS.md
 ```
 
 ## The rule: no accounts, no storage, no hosting
@@ -51,7 +53,7 @@ So the web app can be one plain file: each visitor's browser gets courses straig
 | Platform | How | Comes across | Different or missing |
 |---|---|---|---|
 | **Web** | TypeScript, installable, files kept in the browser | Lectures, slides, search, notes, cards, calendar, focus, rooms | Reading handwriting; encrypted spaces |
-| **Windows** | The web app in Tauri | All of that, plus real folders, so Obsidian works, and LaTeX through Tectonic | Page reading needs a version that isn't Apple-only |
+| **Windows** | A native app: C# and WinUI 3, with our web pages for the editor, cards and rooms | Nearly everything, with real folders, so Obsidian works, and LaTeX through Tectonic | Page reading needs a version that isn't Apple-only. WinUI's pen canvas is still experimental, so ink needs an early try |
 | **Samsung tablet, Android** | The web app in Capacitor | All of web, offline videos, S Pen with pressure | LaTeX is compiled elsewhere |
 | **iPad, iPhone** | SwiftUI, sharing `Core`, `Search` and `Study` | Nearly everything; Apple Pencil | iPhone is for watching, cards and reading, not writing |
 | **Android TV** | Its own simple screens over the same code | Lectures, slides, resume where you stopped | No notes or typing. Must work entirely with a remote |
@@ -106,6 +108,10 @@ Progress merges by the rule in FORMATS.md. Notes changed in two places keep both
 | **Windows** | Microsoft Store: free for individuals | The Store also signs the app |
 | **Android, tablet, TV** | Google Play: $25 once (from a third-party guide; check) | A new personal account needs 12 testers for 14 days first |
 
+**How people get it:** they clone the repository and run `install.sh`, which builds the app on their own Mac. Later changes are
+fetched from GitHub and built the same way, from inside the app. Nothing is downloaded ready-made, so macOS's warning about
+unknown developers shouldn't come up. A ready-made zip also works, with the warning, but can't update itself.
+
 The Mac app sets itself up on any Mac with Apple silicon and macOS 26: it makes its own folder and carries its tools. Apple's
 command line tools (for Python) are the one thing to install, and the app offers them. Until it's signed, people must allow it
 once in System Settings, under Privacy & Security. Gmail refuses the zip, because the app has JavaScript inside; use a Drive link.
@@ -125,7 +131,7 @@ MIT's courses are under **CC BY-NC-SA 4.0**, which shapes the whole thing:
 
 1. **Website: watch and read.** Courses, lectures beside slides, search, progress, links to a moment.
 2. **Website: study.** Notes, flashcards, calendar, focus, `.coursenote` in and out. Installable and offline.
-3. **Windows and Android tablet**, by wrapping it. Real pens and real folders.
+3. **Windows**, as a native app, installed and updated from the repository like the Mac one. Then the **Android tablet**.
 4. **Mac for other people**: signed, so it opens without a warning.
 5. **iPad**, then iPhone.
 6. **Android TV**, with the tablet beside it.

@@ -19,7 +19,6 @@
 # Built things
 /app/.build/
 /app/build/
-/app/Resources/
 /app/web/node_modules/
 node_modules/
 __pycache__/

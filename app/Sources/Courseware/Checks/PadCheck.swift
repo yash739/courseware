@@ -160,7 +160,11 @@ import PDFKit
         over.hitTest(over.superview!.convert(NSPoint(x: 50, y: 50), from: over)) == nil, "")
     mark.on = true
     ok("then they reach the ink", over.hitTest(over.superview!.convert(NSPoint(x: 50, y: 50), from: over)) === over, "")
-    write((0..<40).map { [100 + Double($0) * 5, 120 + 12 * sin(Double($0) / 3), 0.6] }, over)
+    let wave = (0..<40).map { (i: Int) -> [Double] in
+        let t = Double(i)
+        return [100 + t * 5, 120 + 12 * sin(t / 3), 0.6]
+    }
+    write(wave, over)
     let m = mark.doc!
     let got = m.pages[0].last?.pts.first ?? .zero
     ok("marks land where the pen is", m.pages[0].count == 1 && abs(got.x - 100) < 1 && abs(got.y - 120) < 1, "\(got)")

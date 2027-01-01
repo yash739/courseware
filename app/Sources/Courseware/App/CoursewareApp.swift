@@ -64,6 +64,12 @@ struct CoursewareApp: App {
         .defaultSize(width: 1380, height: 860)
         .commands {
             ImportFromDevicesCommands()
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates\u{2026}") {
+                    lib.route = .home
+                    Updates.shared.check(asked: true)
+                }
+            }
             CommandGroup(after: .toolbar) {
                 Button("Larger Text") { Zoom.step(1) }.keyboardShortcut("+")
                 Button("Smaller Text") { Zoom.step(-1) }.keyboardShortcut("-")
@@ -160,6 +166,10 @@ struct CoursewareApp: App {
             fullCheck()
         } else if CommandLine.arguments.contains("--tour") {
             tour()
+        } else if CommandLine.arguments.contains("--check-update") {
+            updateCheck()
+        } else {
+            Updates.shared.daily()
         }
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ a: NSApplication) -> Bool {
@@ -190,6 +200,7 @@ struct CoursewareApp: App {
         if let p = Player.shared { p.close(p.owner) }
         Library.shared?.flush()
         Paper.shared?.flush()
+        Updates.shared.swap()
         People.closing()
     }
 }
