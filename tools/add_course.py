@@ -96,6 +96,9 @@ def remove(cid):
     if not c:
         return say("error That course isn't in the library.")
     trash = Path.home() / ".Trash"
+    if not trash.is_dir():
+        trash = B.ROOT / "removed"
+        trash.mkdir(exist_ok=True)
     stamp = time.strftime("%H.%M.%S")
     for p in (B.LIB / cid, B.ROOT / "downloads" / (c.get("site", "") + ".zip")):
         if p.exists() and p != B.LIB:

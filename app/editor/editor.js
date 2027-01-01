@@ -20,7 +20,8 @@ const upload = file => new Promise((ok, no) => {
 // a picture may sit beside the note, or be named from the top of the vault
 let base = ''
 const path = u => u.split('/').map(x => { try { return encodeURIComponent(decodeURIComponent(x)) } catch { return encodeURIComponent(x) } }).join('/')
-const local = u => /^(https?|data|blob):/.test(u) ? u : 'courseware-note://vault/' + (base ? path(base) + '/' : '') + path(u) + '?alt=' + encodeURIComponent((() => { try { return decodeURIComponent(u) } catch { return u } })())
+const pictures = window.notePictures || 'courseware-note://vault/'      // each platform serves the vault its own way
+const local = u => /^(https?|data|blob):/.test(u) ? u : pictures + (base ? path(base) + '/' : '') + path(u) + '?alt=' + encodeURIComponent((() => { try { return decodeURIComponent(u) } catch { return u } })())
 
 async function make(md, fresh) {
   const old = crepe, root = document.createElement('div'); root.className = 'page'

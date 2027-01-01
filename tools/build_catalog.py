@@ -41,7 +41,7 @@ class Course:
         if not f:
             return None
         p = self.dir / "static_resources" / unquote(f.rsplit("/", 1)[1])
-        return str(p.relative_to(LIB)) if p.exists() or p.suffix == ".mp4" else None
+        return p.relative_to(LIB).as_posix() if p.exists() or p.suffix == ".mp4" else None
 
     def doc(self, s, title=None):
         d = self.res.get(s)
@@ -411,7 +411,7 @@ def nav(c):
         dict.fromkeys(
             found
             + sorted(
-                str(p.parent.relative_to(c.dir / "pages"))
+                p.parent.relative_to(c.dir / "pages").as_posix()
                 for p in (c.dir / "pages").rglob("data.json")
                 if p.parent != c.dir / "pages"
             )
@@ -776,7 +776,7 @@ def course(cid):
         if not re.search(r"(^|_)[\w-]{11}\.pdf$|transcript", f.name)
         and f.suffix in (".pdf", ".zip", ".csv", ".ipynb", ".Rmd", ".xlsx", ".html")
         and f.name != "index.html"
-        and str(f.relative_to(LIB)) not in listed
+        and f.relative_to(LIB).as_posix() not in listed
     ]
     lost += [s for s, r in c.res.items() if r["resourcetype"] == "Video" and s not in c.used]
     print(

@@ -1,0 +1,64 @@
+# Builds the Windows app on GitHub's Windows machines, runs it on real courses, and keeps pictures of what it looked like.
+name: Windows
+on:
+  push:
+    paths: ["windows/**", "tools/**", "app/Resources/**", "install.ps1", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+      EXE: ${{ github.workspace }}\windows\Courseware\bin\x64\Release\net10.0-windows10.0.19041.0\Courseware.exe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Check the shared logic
+        run: dotnet run --project windows/Courseware.Checks -c Release
+      - name: Build the app
+        run: dotnet build windows/Courseware/Courseware.csproj -c Release -p:Platform=x64
+      - name: Add two real courses from MIT
+        shell: pwsh
+        run: |
+          $env:COURSEWARE_ROOT = "${{ runner.temp }}\root"
+          $env:COURSEWARE_APP = $env:EXE
+          New-Item -ItemType Directory -Force "$env:COURSEWARE_ROOT\library" | Out-Null
+          foreach ($c in "15-401-finance-theory-i-fall-2008", "6-5630-advanced-topics-in-cryptography-fall-2023") {
+            python tools/add_course.py $c | Tee-Object -Variable out
+            if (-not ($out -match "^added ")) { throw "Adding $c failed" }
+          }
+      - name: Check those courses
+        run: dotnet run --project windows/Courseware.Checks -c Release -- "${{ runner.temp }}\root"
+      - name: Run the app and photograph it
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $shots = "${{ runner.temp }}\shots"; New-Item -ItemType Directory -Force $shots | Out-Null
+          $p = Start-Process $env:EXE -ArgumentList "--shots", $shots, "--root", "${{ runner.temp }}\root", "--data", "${{ runner.temp }}\data" -PassThru
+          $seen = @{}
+          $end = (Get-Date).AddMinutes(6)
+          while (-not $p.HasExited -and (Get-Date) -lt $end) {
+            foreach ($f in Get-ChildItem $shots -Filter *.ready) {
+              if ($seen[$f.BaseName]) { continue }
+              $seen[$f.BaseName] = $true
+              $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+              $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+              [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+              $bmp.Save("$shots\$($f.BaseName).png")
+            }
+            Start-Sleep -Milliseconds 300
+          }
+          if (-not $p.HasExited) { $p.Kill(); throw "The app didn't finish" }
+          Get-Content "$shots\report.txt"
+          if (-not (Select-String -Quiet "app: no problems" "$shots\report.txt")) { throw "The app's checks failed" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-pictures
+          path: ${{ runner.temp }}\shots
+          if-no-files-found: ignore
