@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "lineLength": 130,
+  "indentation": { "spaces": 4 },
+  "maximumBlankLines": 1,
+  "respectsExistingLineBreaks": true,
+  "lineBreakBeforeEachArgument": false,
+  "rules": { "DoNotUseSemicolons": true, "OneVariableDeclarationPerLine": false, "NeverForceUnwrap": false, "AlwaysUseLowerCamelCase": false, "AllPublicDeclarationsHaveDocumentation": false, "ReplaceForEachWithForLoop": false, "NoBlockComments": false, "OnlyOneTrailingClosureArgument": false, "AmbiguousTrailingClosureOverload": false, "UseLetInEveryBoundCaseVariable": false }
+}

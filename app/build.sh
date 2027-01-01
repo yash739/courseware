@@ -2,6 +2,8 @@
 # Build Courseware.app and install it in ~/Applications. `./build.sh test` makes a separate copy in build/ with its own data instead.
 set -euo pipefail
 cd "$(dirname "$0")"
+# The editor, cards and study-room pages are bundled from editor/ when they're missing or older than their source.
+if [ ! -f Resources/editor/editor.js ] || [ -n "$(find editor -maxdepth 1 -type f -newer Resources/editor/editor.js)" ]; then (cd editor && { [ -d node_modules ] || npm ci --silent; } && mkdir -p ../Resources/{editor,cards,room} && node build.mjs); fi
 swift build -c release
 ID=local.courseware.app; NAME=Courseware; SCHEME=courseware; if [ "${1:-}" = test ]; then ID=local.courseware.test; NAME="Courseware Test"; SCHEME=courseware-test; fi
 A="build/$NAME.app"; rm -rf "$A" build/icon.iconset; mkdir -p "$A"/Contents/MacOS "$A"/Contents/Resources build/icon.iconset
