@@ -1,0 +1,28 @@
+# Your own things: never in the repository
+/Courseware Notes/
+/People/
+/Shared Notes/
+
+# MIT's course files, and what's worked out from them (tools/ makes these again)
+/library/
+/downloads/
+/catalog.json
+/search.json
+
+# The reader's downloads (tools/handwriting/setup.sh fetches them)
+/tools/handwriting/env/
+/tools/handwriting/models/
+/tools/handwriting/python/
+/tools/handwriting/pandoc
+/tools/handwriting/.uv/
+
+# Built things
+/app/.build/
+/app/build/
+/app/Resources/
+/app/web/node_modules/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+.swiftpm/
