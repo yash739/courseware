@@ -51,7 +51,7 @@ public partial class App : Application
     {
         InitializeComponent();
         // Anything that goes wrong is written down, so a report can say what happened.
-        UnhandledException += (_, e) => { Places.Log(e.Exception.ToString()); e.Handled = true; };
+        UnhandledException += (_, e) => { Places.Log($"{e.Message} on {(window as MainWindow)?.Shown?.GetType().Name}: {e.Exception}"); e.Handled = true; };
     }
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {

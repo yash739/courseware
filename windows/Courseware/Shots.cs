@@ -58,6 +58,7 @@ public static class Shots
         }
         async Task Photograph(string name)
         {
+            Places.Log("step " + name);
             await Task.Delay(2500);
             File.WriteAllText(Path.Combine(folder, name + ".ready"), "");
             await Task.Delay(3000);
