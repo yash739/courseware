@@ -15,7 +15,13 @@ input, study rooms between two machines, downloads, and removing a course have n
 - [x] Flashcards and formula sheet, calendar, problem sets, bookmarks, focus timer and lock
 - [x] Get more courses
 - [x] Study together: rooms and call links (untested between two machines)
-- [ ] People, with passwords
-- [ ] Text size
-- [ ] Reading handwriting and scans (needs a model runner other than MLX)
-- [ ] install.ps1 fetching Tectonic and Pandoc, so LaTeX becomes a PDF without extra steps
+- [x] People, with passwords (an encrypted archive; see FORMATS.md)
+- [x] Text size
+- [x] Reading handwriting and scans (PyTorch; `.github/workflows/reader.yml` reads a test page)
+- [x] install.ps1 fetches Tectonic and Pandoc
+
+## Known problems
+
+- An "Unspecified error" (COM 0x80004005) is logged once on the lesson page in some runs. Nothing visibly breaks. Cause unknown.
+- Not tried by anyone: pen input, a room between two machines, downloads, removing a course, locking a profile on closing,
+  reading a real photo, and any of it on ARM64.
