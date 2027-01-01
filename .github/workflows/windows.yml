@@ -85,6 +85,7 @@ jobs:
           $on = 0; [Win.Setting]::Get(0x1042, 0, [ref]$on, 0) | Out-Null; Write-Host "Animations on: $on"
           try { Set-DisplayResolution -Width 1600 -Height 900 -Force } catch { Write-Host "Keeping the runner's screen size" }
           $out = "${{ runner.temp }}\film"; New-Item -ItemType Directory -Force $out | Out-Null
+          Remove-Item "${{ runner.temp }}\root\Courseware Notes" -Recurse -Force -ErrorAction SilentlyContinue   # the checks' own notes
           $p = Start-Process $env:EXE -ArgumentList "--tour", $out, "--root", "${{ runner.temp }}\root", "--data", "${{ runner.temp }}\data3" -PassThru
           $end = (Get-Date).AddMinutes(3)
           while (-not (Test-Path "$out\start.ready") -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 200 }

@@ -19,7 +19,7 @@ public sealed class MainWindow : Window
 
     private readonly NavigationView nav = new()
     {
-        IsBackButtonVisible = NavigationViewBackButtonVisible.Collapsed, IsSettingsVisible = false, PaneTitle = "Courseware", OpenPaneLength = 250,
+        IsBackButtonVisible = NavigationViewBackButtonVisible.Collapsed, IsSettingsVisible = false, PaneTitle = "Courseware", OpenPaneLength = 290,
     };
     private readonly ContentControl host = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
     private readonly Stack<Func<UIElement>> past = new();
