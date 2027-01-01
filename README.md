@@ -26,7 +26,8 @@ It runs on a Mac today, and is laid out so it can move to other platforms.
 
 ## Building
 
-You need a Mac with Apple silicon, macOS 26 and Xcode, plus `brew install tectonic poppler node`.
+You need a Mac with Apple silicon, macOS 26 and Xcode, plus `brew install node`. Tectonic and Poppler from Homebrew are used if
+they're there, but aren't needed.
 
 ```bash
 app/build.sh                     # builds, and installs to ~/Applications

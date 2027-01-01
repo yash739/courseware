@@ -156,12 +156,19 @@ struct Listing: Decodable, Identifiable {
     }
 
     private func run(_ args: [String], _ line: @escaping @MainActor (String) -> Void, done: @escaping @MainActor () -> Void) {
+        guard FirstRun.hasPython else {
+            FirstRun.offerPython()
+            line(
+                "error Adding courses needs Apple's free command line tools. Install them from the window that just opened, then try again."
+            )
+            return done()
+        }
         let p = Process(), out = Pipe()
         p.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
         p.arguments = [Library.root.appendingPathComponent("tools/add_course.py").path] + args
         p.environment = ProcessInfo.processInfo.environment.merging([
             "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1",
-            "COURSEWARE_ROOT": Library.root.path,
+            "COURSEWARE_ROOT": Library.root.path, "COURSEWARE_APP": Bundle.main.executablePath ?? "",
         ]) { $1 }
         p.standardOutput = out
         p.standardError = FileHandle.nullDevice

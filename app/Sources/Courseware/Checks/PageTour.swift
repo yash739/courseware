@@ -40,8 +40,8 @@ import WebKit
             }
             try? r.representation(using: .png, properties: [:])?.write(to: out.appendingPathComponent(n + ".png"))
         }
-        let l = lib.lessons["15.401/part-i-of-present-value-relations"]!
         await snap("home", 2)
+        guard let l = lib.lessons["15.401/part-i-of-present-value-relations"] else { exit(0) }  // a new, empty library
         UserDefaults.standard.set("Notes", forKey: "tab")
         lib.open(l.id, Target(time: 900))
         await snap("lesson", 2.5)

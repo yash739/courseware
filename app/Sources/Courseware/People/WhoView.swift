@@ -4,7 +4,15 @@ import SwiftUI
 // Choosing who's studying, and adding people.
 
 /// Starts either the app itself, or first the question of who it's for.
-@main enum Start { static func main() { if People.ask { WhoApp.main() } else { CoursewareApp.main() } } }
+@main enum Start {
+    static func main() {
+        if let i = CommandLine.arguments.firstIndex(of: "--pdf-text"), i + 1 < CommandLine.arguments.count {
+            FirstRun.pdfText(CommandLine.arguments[i + 1])
+        }
+        FirstRun.prepare(Library.root)
+        if People.ask { WhoApp.main() } else { CoursewareApp.main() }
+    }
+}
 
 struct Avatar: View {
     let person: Person

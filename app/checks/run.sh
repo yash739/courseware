@@ -25,9 +25,15 @@ case "${1:-all}" in
 all)
     ./build.sh test >/dev/null; root; rm -rf "$W/vault" "$W/data"; mkdir -p "$W/vault" "$W/data"
     BIN="$APP/build/Courseware Test.app/Contents/MacOS/Courseware"; quiet() { grep -v "^20[0-9][0-9]-\|CoreGraphics PDF" || true; }
-    "$BIN" --check-notes -vault "$W/vault" -data "$W/data" -root "$W/root" -mute 1 -noteView Edit -pen "$FIX/pen.json" -merged "$FIX" 2>&1 | quiet | tee "$W/notes.log"
-    for c in room ""; do rm -rf "$W/v2" "$W/d2"; mkdir -p "$W/v2" "$W/d2"; "$BIN" "--check${c:+-$c}" -vault "$W/v2" -data "$W/d2" -root "$ROOT" -mute 1 2>&1 | quiet; done | tee "$W/rest.log"
-    if grep -q "FAIL\|PROBLEMS" "$W/notes.log" "$W/rest.log" || ! grep -q "^notes: no problems" "$W/notes.log"; then echo "Something failed."; exit 1; fi; echo "All good." ;;
+    Q=(-mute 1 -ApplePersistenceIgnoreState YES); rm -rf "$W"/{v2,d2,v3,d3,new}; mkdir -p "$W"/{v2,d2,v3,d3,new/out}   # the parts don't depend on each other
+    "$BIN" --check-notes -vault "$W/vault" -data "$W/data" -root "$W/root" "${Q[@]}" -noteView Edit -pen "$FIX/pen.json" -merged "$FIX" 2>&1 | quiet >"$W/notes.log" &
+    "$BIN" --check-room -vault "$W/v2" -data "$W/d2" -root "$ROOT" "${Q[@]}" 2>&1 | quiet >"$W/room.log" &
+    "$BIN" --check -vault "$W/v3" -data "$W/d3" -root "$ROOT" "${Q[@]}" 2>&1 | quiet >"$W/library.log" &
+    # A Mac that has never had Courseware: the first launch must leave an empty library and working tools.
+    "$BIN" --shots -root "$W/new/Courseware" -vault "$W/new/Courseware/Courseware Notes" -data "$W/new/data" -out "$W/new/out" "${Q[@]}" >/dev/null 2>&1 || true
+    if [ -s "$W/new/out/home.png" ] && /usr/bin/python3 "$W/new/Courseware/tools/add_course.py" >/dev/null && [ "$("$BIN" --pdf-text "$FIX/paper.pdf" 2>/dev/null | wc -w)" -gt 50 ]; then echo "new Mac: no problems"; else echo "FAIL: a new Mac doesn't set itself up"; fi >"$W/new.log"
+    wait; L=("$W"/{notes,room,library,new}.log); cat "${L[@]}"
+    if grep -q "FAIL\|PROBLEMS" "${L[@]}" || [ "$(grep -l "no problems" "${L[@]}" | wc -l)" -ne 4 ]; then echo "Something failed."; exit 1; fi; echo "All good." ;;
 pictures)
     ./build.sh test >/dev/null; O="$W/pictures"; rm -rf "$O" "$W/tour"; mkdir -p "$O" "$W/tour"; python3 checks/seed.py "$W/tour"; : >"$W/tour.log"
     for t in found looks lock panes; do

@@ -5,7 +5,7 @@ build_catalog.py            rebuild every course in library/
 build_catalog.py 18.06      rebuild just these, keeping the rest
 """
 
-import glob, json, os, re, subprocess, sys
+import glob, json, os, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import unquote
@@ -367,7 +367,14 @@ def cues(path):
 
 
 def pdf_pages(path):
-    t = subprocess.run(["pdftotext", "-q", str(LIB / path), "-"], capture_output=True).stdout.decode("utf8", "replace")
+    app = os.environ.get("COURSEWARE_APP")
+    if shutil.which("pdftotext"):
+        cmd = ["pdftotext", "-q", str(LIB / path), "-"]
+    elif app:  # the app reads PDFs itself, so nothing else has to be installed
+        cmd = [app, "--pdf-text", str(LIB / path)]
+    else:
+        return []
+    t = subprocess.run(cmd, capture_output=True).stdout.decode("utf8", "replace")
     return [junk(p) for p in t.split("\f")][:-1]
 
 

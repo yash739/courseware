@@ -10,7 +10,9 @@ A="build/$NAME.app"; rm -rf "$A" build/icon.iconset; mkdir -p "$A"/Contents/MacO
 cp "$(swift build -c release --show-bin-path)/Courseware" "$A"/Contents/MacOS/
 # SwiftPM stamps the oldest supported macOS as the SDK, which makes macOS fall back to its old look. Stamp the real one.
 vtool -set-build-version macos 26.0 "$(xcrun --show-sdk-version)" -replace -output "$A"/Contents/MacOS/Courseware "$A"/Contents/MacOS/Courseware
-cp -R Resources/editor Resources/room Resources/cards "$A"/Contents/Resources/
+cp -R Resources/editor Resources/room Resources/cards LICENSES.txt "$A"/Contents/Resources/
+# The tools travel inside the app, and are copied out the first time it runs on a Mac without them.
+mkdir -p "$A"/Contents/Resources/tools/handwriting; cp ../tools/*.py "$A"/Contents/Resources/tools/; cp ../tools/handwriting/{transcribe.py,setup.sh} "$A"/Contents/Resources/tools/handwriting/
 swift icon.swift build/icon.iconset && iconutil -c icns build/icon.iconset -o "$A"/Contents/Resources/AppIcon.icns
 cat > "$A"/Contents/Info.plist <<P
 <?xml version="1.0" encoding="UTF-8"?>

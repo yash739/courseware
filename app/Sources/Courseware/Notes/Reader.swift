@@ -444,6 +444,12 @@ import UniformTypeIdentifiers
     }
     /// The one-time download of the reader and its models.
     func setUp() {
+        guard FirstRun.hasPython else {
+            FirstRun.offerPython()
+            problem =
+                "This needs Apple's free command line tools first. Install them from the window that just opened, then try again."
+            return
+        }
         let p = Process(), out = Pipe()
         p.executableURL = URL(fileURLWithPath: "/bin/bash")
         p.arguments = [Self.tools.appendingPathComponent("setup.sh").path]

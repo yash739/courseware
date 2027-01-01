@@ -91,8 +91,9 @@ Progress merges by the rule in FORMATS.md. Notes changed in two places keep both
 | **Windows** | Microsoft Store: free for individuals | The Store also signs the app |
 | **Android, tablet, TV** | Google Play: $25 once (from a third-party guide; check) | A new personal account needs 12 testers for 14 days first |
 
-A friend's Mac can't run today's build as it stands: it expects this folder, Python and Homebrew tools. Sharing the Mac app
-first needs those packed inside it.
+The Mac app sets itself up on any Mac with Apple silicon and macOS 26: it makes its own folder and carries its tools. Apple's
+command line tools (for Python) are the one thing to install, and the app offers them. Until it's signed, people must allow it
+once in System Settings, under Privacy & Security. Gmail refuses the zip, because the app has JavaScript inside; use a Drive link.
 
 ## Rules to respect
 
@@ -110,7 +111,7 @@ MIT's courses are under **CC BY-NC-SA 4.0**, which shapes the whole thing:
 1. **Website: watch and read.** Courses, lectures beside slides, search, progress, links to a moment.
 2. **Website: study.** Notes, flashcards, calendar, focus, `.coursenote` in and out. Installable and offline.
 3. **Windows and Android tablet**, by wrapping it. Real pens and real folders.
-4. **Mac for other people**: everything packed inside, signed.
+4. **Mac for other people**: signed, so it opens without a warning.
 5. **iPad**, then iPhone.
 6. **Android TV**, with the tablet beside it.
 7. **Accounts and syncing**, only once people ask.

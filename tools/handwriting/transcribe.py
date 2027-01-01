@@ -368,7 +368,7 @@ def typeset(tex, src):
         text=True,
         timeout=120,
         cwd=str(tex.parent),
-        env=dict(os.environ, PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"),
+        env=dict(os.environ, PATH=f"{os.path.dirname(os.path.abspath(__file__))}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"),
     )
     if r.returncode == 0:
         work.with_suffix(".pdf").replace(tex.with_suffix(".pdf"))
