@@ -102,7 +102,8 @@ public sealed class SearchPage : UserControl
                 {
                     var where = p.T is { } t ? Text.Clock(t) : p.P is { } n ? $"page {n + 1}" : "";
                     var line = p.X.Length > 220 ? p.X[..220] + "…" : p.X;
-                    block.Children.Add(Ui.Card(Ui.Column(2, Ui.Quiet(where), Ui.Body(line)),
+                    var card = where.Length > 0 ? Ui.Column(2, Ui.Quiet(where), Ui.Body(line)) : Ui.Column(2, Ui.Body(line));
+                    block.Children.Add(Ui.Card(card,
                         () => main.Open(byCourse.Key, byLesson.Key, p.T, p.D, p.P)));
                 }
             }

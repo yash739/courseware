@@ -19,7 +19,7 @@ public sealed class MainWindow : Window
 
     private readonly NavigationView nav = new()
     {
-        IsBackButtonVisible = NavigationViewBackButtonVisible.Collapsed, IsSettingsVisible = false, PaneTitle = "Courseware", OpenPaneLength = 280,
+        IsBackButtonVisible = NavigationViewBackButtonVisible.Collapsed, IsSettingsVisible = false, PaneTitle = "Courseware", OpenPaneLength = 250,
     };
     private readonly ContentControl host = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
     private readonly Stack<Func<UIElement>> past = new();
@@ -40,6 +40,8 @@ public sealed class MainWindow : Window
                 case Course c: Open(c); break;
             }
         };
+        // each new page rises gently into place
+        host.ContentTransitions = [new Microsoft.UI.Xaml.Media.Animation.EntranceThemeTransition { FromVerticalOffset = 28, FromHorizontalOffset = 0 }];
         var content = new Grid();
         content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -63,6 +65,8 @@ public sealed class MainWindow : Window
         Courses();
         Home();
     }
+
+    public void Pane(bool open) => nav.IsPaneOpen = open;
 
     public void Courses()
     {

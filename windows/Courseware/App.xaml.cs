@@ -54,6 +54,7 @@ public partial class App : Application
         window = main;
         main.Activate();
         if (Places.Argument("--shots") is { } folder) _ = Shots.Run(main, folder);
+        else if (Places.Argument("--tour") is { } film) _ = Shots.Tour(main, film);
         else _ = Updates.Look(main);
     }
 }

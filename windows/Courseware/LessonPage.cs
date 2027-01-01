@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.Web.WebView2.Core;
 using Windows.Media.Core;
 using Windows.Media.Playback;
@@ -19,6 +20,7 @@ public sealed class LessonPage : UserControl, ILeave
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private readonly TextBlock caption = Ui.Body("");
     private List<Cue> cues = [];
+    private Border? captionStrip;
     private readonly Note note;
     private readonly TaskCompletionSource<bool> noteShown = new(), videoOpened = new(), slidesShown = new();
     private double from, last;
@@ -77,10 +79,19 @@ public sealed class LessonPage : UserControl, ILeave
             player.MediaOpened += (s, _) => { s.PlaybackSession.Position = TimeSpan.FromSeconds(at); videoOpened.TrySetResult(true); };
             player.MediaFailed += (_, a) => { Places.Log("Video: " + a.ErrorMessage); videoOpened.TrySetResult(false); };
             player.Source = MediaSource.CreateFromUri(new Uri(local ? Places.File(v.File!) : v.Url));
-            Row(view, 3);
-            caption.HorizontalAlignment = HorizontalAlignment.Center;
-            caption.MinHeight = 40;
-            Row(caption, 0);
+            var screen = new Grid();
+            screen.Children.Add(view);
+            caption.TextAlignment = TextAlignment.Center;
+            caption.Foreground = new SolidColorBrush(Microsoft.UI.Colors.White);
+            var strip = new Border
+            {
+                Child = caption, Background = new SolidColorBrush(Windows.UI.Color.FromArgb(190, 0, 0, 0)), CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(12, 0, 12, 10), HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Bottom, Visibility = Visibility.Collapsed, IsHitTestVisible = false,
+            };
+            captionStrip = strip;
+            screen.Children.Add(strip);
+            Row(screen, 3);
             if (v.Captions is { } c && File.Exists(Places.File(c))) cues = Text.Captions(File.ReadAllText(Places.File(c)), v.Start, v.End);
             tools.Children.Add(Ui.Button("Add time to notes", async () =>
             {
@@ -123,6 +134,7 @@ public sealed class LessonPage : UserControl, ILeave
         var playing = player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing;
         var line = cues.LastOrDefault(c => c.Time <= t && t < c.End + 0.3)?.Line ?? "";
         if (caption.Text != line) caption.Text = line;
+        if (captionStrip is not null) captionStrip.Visibility = line.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         if (v.End is { } end && t >= end && playing) { player.Pause(); playing = false; }
         if (playing && t > last && t - last < 3) main.Library.Progress.AddSeconds(t - last);
         if (playing)
@@ -184,6 +196,8 @@ public sealed class LessonPage : UserControl, ILeave
 
     private static string Quote(string s) => JsonSerializer.Serialize(s);
     public async Task<string> Script(string js) => editor.CoreWebView2 is { } c ? await c.ExecuteScriptAsync(js) : "null";
+
+    public void Play() => player?.Play();
 
     public async Task Leave()
     {

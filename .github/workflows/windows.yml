@@ -71,6 +71,31 @@ jobs:
           if (-not $p.WaitForExit(240000)) { $p.Kill(); throw "The installed app didn't finish" }
           Get-Content "$out\report.txt"
           if (-not (Select-String -Quiet "app: no problems" "$out\report.txt")) { throw "The installed app's checks failed" }
+      - name: Film a walk through the app
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          choco install ffmpeg -y --no-progress | Out-Null
+          try { Set-DisplayResolution -Width 1600 -Height 900 -Force } catch { Write-Host "Keeping the runner's screen size" }
+          $out = "${{ runner.temp }}\film"; New-Item -ItemType Directory -Force $out | Out-Null
+          $p = Start-Process $env:EXE -ArgumentList "--tour", $out, "--root", "${{ runner.temp }}\root", "--data", "${{ runner.temp }}\data3" -PassThru
+          $end = (Get-Date).AddMinutes(3)
+          while (-not (Test-Path "$out\start.ready") -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 200 }
+          $info = New-Object System.Diagnostics.ProcessStartInfo "ffmpeg"
+          $info.Arguments = "-y -f gdigrab -framerate 30 -i desktop -c:v libx264 -preset veryfast -crf 24 -pix_fmt yuv420p -vf scale=trunc(iw/2)*2:trunc(ih/2)*2 `"$out\windows-tour.mp4`""
+          $info.RedirectStandardInput = $true; $info.UseShellExecute = $false
+          $film = [System.Diagnostics.Process]::Start($info)
+          while (-not (Test-Path "$out\end.ready") -and -not $p.HasExited -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 300 }
+          Start-Sleep 1
+          $film.StandardInput.Write("q"); $film.WaitForExit(30000) | Out-Null
+          if (-not $p.HasExited) { $p.Kill() }
+          Get-Item "$out\windows-tour.mp4" | Select-Object Length
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-film
+          path: ${{ runner.temp }}\film\*.mp4
+          if-no-files-found: ignore
       - name: What the app reported
         if: always()
         shell: pwsh

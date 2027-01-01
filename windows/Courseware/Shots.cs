@@ -6,6 +6,44 @@ namespace Courseware.App;
 /// on screen, so that whatever is running it can photograph the window.
 public static class Shots
 {
+    /// `--tour <folder>`: walks through the app at a person's pace, for a screen recording. `start.ready` says to start filming.
+    public static async Task Tour(MainWindow main, string folder)
+    {
+        Directory.CreateDirectory(folder);
+        static Task Rest(double s) => Task.Delay(TimeSpan.FromSeconds(s));
+        void Scroll(double to) => ((main.Shown as Microsoft.UI.Xaml.Controls.UserControl)?.Content as Microsoft.UI.Xaml.Controls.ScrollViewer)?.ChangeView(null, to, null);
+        try
+        {
+            if (main.AppWindow.Presenter is OverlappedPresenter p) p.Maximize();
+            await main.Ready;
+            var course = main.Library.Courses.First(c => c.Lessons.Any(l => l.Video is not null && l.Docs.Any(d => d.Kind == "pdf")));
+            var lesson = course.Lessons.First(l => l.Video is not null && l.Docs.Any(d => d.Kind == "pdf"));
+            main.Go(() => new SearchPage(main, "zzzzzz"), false);   // an empty page, so that Home's entrance is filmed
+            await Rest(2);
+            File.WriteAllText(Path.Combine(folder, "start.ready"), "");
+            await Rest(3);
+            main.Home(); await Rest(5);
+            Scroll(500); await Rest(2); Scroll(0); await Rest(1.5);
+            main.Open(course); await Rest(4);
+            Scroll(600); await Rest(2); Scroll(1300); await Rest(2.5);
+            main.Open(course, lesson); await Rest(1);
+            var page = (LessonPage)main.Shown!;
+            await Task.WhenAny(Task.WhenAll(page.NoteShown, page.VideoOpened, page.SlidesShown), Rest(20));
+            await Rest(1); page.Play(); await Rest(4);
+            await page.Script("note.add('## Present value',false)"); await Rest(1.2);
+            await page.Script("note.add('A dollar today is worth more than a dollar next year.',false)"); await Rest(1.5);
+            await page.Script("note.stamp('0:12','courseware://lesson/" + lesson.Id + "?t=12')"); await Rest(3);
+            main.Pane(false); await Rest(2.5);
+            main.Pane(true); await Rest(2);
+            main.Go(() => new SearchPage(main, "present value")); await Rest(4);
+            Scroll(600); await Rest(2.5);
+            main.Home(); await Rest(5);
+        }
+        catch (Exception e) { Places.Log("Tour: " + e); }
+        File.WriteAllText(Path.Combine(folder, "end.ready"), "");
+        await main.Quit();
+    }
+
     public static async Task Run(MainWindow main, string folder)
     {
         Directory.CreateDirectory(folder);
