@@ -24,7 +24,7 @@ public static class Updates
                 var start = new ProcessStartInfo("powershell.exe") { UseShellExecute = true };
                 foreach (var a in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(source, "install.ps1"), "-Update" }) start.ArgumentList.Add(a);
                 Process.Start(start);
-                main.Close();
+                _ = main.Quit();
             };
             main.Notice.Title = "An update is ready";
             main.Notice.Message = string.Join("\n", news.Take(4));

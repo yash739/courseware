@@ -14,7 +14,7 @@ public sealed class MainWindow : Window
     public Library Library { get; } = new();
     public Grid Root { get; } = new();
     public InfoBar Notice { get; } = new() { IsOpen = false, IsClosable = true };
-    public UIElement? Current => host.Content as UIElement;
+    public UIElement? Shown => host.Content as UIElement;
     public Task Ready { get; }
 
     private readonly NavigationView nav = new()
@@ -53,7 +53,7 @@ public sealed class MainWindow : Window
         back.Invoked += (_, a) => { a.Handled = true; Back(); };
         Root.KeyboardAccelerators.Add(back);
         Root.PointerPressed += (_, a) => { if (a.GetCurrentPoint(Root).Properties.IsXButton1Pressed) Back(); };
-        Closed += (_, _) => { if (Current is ILeave l) _ = l.Leave(); Library.Progress.Save(); };
+        AppWindow.Closing += (_, a) => { a.Cancel = true; _ = Quit(); };
         Ready = Start();
     }
 
@@ -75,12 +75,26 @@ public sealed class MainWindow : Window
 
     public async void Go(Func<UIElement> page, bool remember = true)
     {
-        if (Current is ILeave leaving) await leaving.Leave();
+        if (Shown is ILeave leaving) await leaving.Leave();
         Library.Progress.Save();
         if (remember && here is not null) past.Push(here);
         here = page;
         host.Content = page();
     }
+    /// Saves what's being typed and where you were, then ends the program. Closing the window alone can leave it running.
+    public async Task Quit()
+    {
+        if (quitting) return;
+        quitting = true;
+        try
+        {
+            if (Shown is ILeave leaving) await leaving.Leave().WaitAsync(TimeSpan.FromSeconds(3));
+            Library.Progress.Save();
+        }
+        catch (Exception e) { Places.Log("Closing: " + e.Message); }
+        Environment.Exit(Environment.ExitCode);
+    }
+    private bool quitting;
     public void Back() { if (past.Count > 0) Go(past.Pop(), false); }
     public void Home() => Go(() => new HomePage(this));
     public void Open(Course c) => Go(() => new CoursePage(this, c));

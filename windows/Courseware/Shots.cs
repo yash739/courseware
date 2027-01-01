@@ -37,7 +37,7 @@ public static class Shots
             var lesson = course.Lessons.First(l => l.Video is not null && l.Docs.Any(d => d.Kind == "pdf"));
             main.Open(course, lesson);
             await Task.Delay(500);
-            var page = (LessonPage)main.Current!;
+            var page = (LessonPage)main.Shown!;
             Ok("the notes editor opens", await Within(60, page.NoteShown));
             Ok("the slides open", await Within(30, page.SlidesShown));
             var video = await Within(45, page.VideoOpened);
@@ -52,7 +52,7 @@ public static class Shots
             main.Notice.IsOpen = false;
             main.Go(() => new SearchPage(main, "present value"));
             await Task.Delay(1000);
-            Ok("search finds things", main.Current is SearchPage { Count: > 0 });
+            Ok("search finds things", main.Shown is SearchPage { Count: > 0 });
             await Photograph("4-search");
         }
         catch (Exception e) { Ok("the run finishes", false, e.ToString()); }
@@ -61,6 +61,6 @@ public static class Shots
         report.Add(failed == 0 ? "app: no problems" : $"app: {failed} PROBLEMS");
         File.WriteAllLines(Path.Combine(folder, "report.txt"), report);
         Environment.ExitCode = failed == 0 ? 0 : 1;
-        main.Close();
+        await main.Quit();
     }
 }

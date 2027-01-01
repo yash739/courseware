@@ -56,6 +56,11 @@ jobs:
           if (-not $p.HasExited) { $p.Kill(); throw "The app didn't finish" }
           Get-Content "$shots\report.txt"
           if (-not (Select-String -Quiet "app: no problems" "$shots\report.txt")) { throw "The app's checks failed" }
+      - name: What the app reported
+        if: always()
+        shell: pwsh
+        run: |
+          foreach ($f in "${{ runner.temp }}\shots\report.txt", "${{ runner.temp }}\data\errors.log") { if (Test-Path $f) { Get-Content $f } }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
