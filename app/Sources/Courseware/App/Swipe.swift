@@ -1,6 +1,8 @@
 import AppKit
 import SwiftUI
 
+// Two-finger swipes, back and forward.
+
 /// Two fingers sideways go back and forward, as in a browser. An arrow follows your fingers, and lets go unless you mean it.
 @MainActor final class Swipe: ObservableObject {
     static let shared = Swipe()

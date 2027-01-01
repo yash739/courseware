@@ -1,5 +1,7 @@
 import AppKit
 
+// Runs both sides of a study room in one app.
+
 /// `Courseware --check-room -data … -vault … -root … -mute 1`: two people in one room over the real connection, watching the same lecture.
 @MainActor func roomCheck() {
     Task { @MainActor in

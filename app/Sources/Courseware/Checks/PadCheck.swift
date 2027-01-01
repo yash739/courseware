@@ -1,6 +1,8 @@
 import AppKit
 import PDFKit
 
+// Writes on the pad and on PDFs with real tablet events, and checks every step.
+
 /// Part of `--check-notes` when given `-pen strokes.json`: writes with real tablet events, as a pen tablet's driver sends them.
 @MainActor func padCheck(
     _ lib: Library, _ vault: Vault, _ l: Lesson, _ strokes: String, _ ok: (String, Bool, String) -> Void,

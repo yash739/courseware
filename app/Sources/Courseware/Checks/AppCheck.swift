@@ -3,6 +3,8 @@ import PDFKit
 import SwiftUI
 import WebKit
 
+// The main tests: notes, cards, people, focus and navigation. Run by checks/run.sh.
+
 /// `Courseware --check-notes -vault <empty folder> -root <library> -data <folder>`: exercises saving notes and sharing them with
 /// Obsidian in a throwaway vault. With `-add <course>` it also adds a course to that library.
 @MainActor func notesCheck() {

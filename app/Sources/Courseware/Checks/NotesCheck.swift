@@ -2,6 +2,8 @@ import AppKit
 import PDFKit
 import SwiftUI
 
+// Tests for uploads, conversion, classifying and sharing notes, with the files in checks/fixtures.
+
 /// Part of `--check-notes` when given `-merged <folder>` with photo.heic, paper.pdf and note.md in it: every kind of note as one kind.
 @MainActor func mergedCheck(
     _ lib: Library, _ vault: Vault, _ l: Lesson, _ ok: (String, Bool, String) -> Void, _ wait: (Double) async -> Void

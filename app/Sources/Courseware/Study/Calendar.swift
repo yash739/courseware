@@ -1,5 +1,7 @@
 import SwiftUI
 
+// Planning: spreading a course over the days you can study.
+
 /// One lesson on one day.
 struct PlanItem: Codable, Identifiable, Hashable {
     var id = UUID().uuidString

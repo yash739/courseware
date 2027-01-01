@@ -47,8 +47,8 @@ One per person. Every key is optional.
 | `opened` | By course id: when it was last opened |
 | `mine` | This person's course ids. Missing means every course on the machine |
 
-**To merge two copies:** for each lesson keep the one with the later `seen`, but never lose a `done`. Add nothing together
-except `days` and `focus` from different devices.
+**To merge two copies:** for each lesson keep the one with the later `seen`, and never turn a `done` back. Add up
+`days` and `focus` from different devices; for everything else, keep both lists and drop repeats.
 
 ## The vault
 
@@ -82,17 +82,18 @@ courseware: "paper"                   # the text isn't here: see below
 Picture paths are relative to the note, or else to the top of the vault. Ink on MIT's own PDFs is in `Marked PDFs/`.
 Links into a lecture look like `courseware://lesson/<lesson id>?t=<seconds>`.
 
-**Flashcards** are in `Flashcards/<Course>.md`, with `courseware: cards`:
+**Flashcards** are in `Flashcards/<Course>.md`, with `courseware: cards` and the course's **id** in `course`:
 
 ```markdown
 ## What does beta measure?
 
 How much an asset moves with the market.
 
-%% card id=a1b2c3 kind=card lesson=15.401/part-i-of-risk-and-return time=754 %%
+%% card id=a1b2c3 kind=card lesson=15.401/part-i-of-risk-and-return t=754 %%
 ```
 
-`kind` is `card` or `formula`; a formula is also on the formula sheet. The schedule is in `progress.json`, worked out by
+The last line is how the app knows a card: `lesson` (percent-encoded) and `t` (seconds) are optional. `kind` is `card` or
+`formula`; a formula is also on the formula sheet. The schedule is in `progress.json`, worked out by
 `Grade.next` in `Study/Cards.swift`: *Again* starts over, *Hard* ×1.2, *Good* ×`ease`, *Easy* ×`ease`×1.3, with `ease` kept
 between 1.3 and 3 and gaps under a year.
 
