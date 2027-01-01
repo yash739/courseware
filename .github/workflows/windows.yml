@@ -76,6 +76,13 @@ jobs:
         continue-on-error: true
         run: |
           choco install ffmpeg -y --no-progress | Out-Null
+          # Windows Server has animations switched off. A person's PC has them on, so switch them on before filming.
+          Add-Type -Namespace Win -Name Setting -MemberDefinition @'
+          [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint action, uint param, System.IntPtr value, uint flags);
+          [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SystemParametersInfo")] public static extern bool Get(uint action, uint param, out int value, uint flags);
+          '@
+          [Win.Setting]::SystemParametersInfo(0x1043, 0, [IntPtr]1, 3) | Out-Null
+          $on = 0; [Win.Setting]::Get(0x1042, 0, [ref]$on, 0) | Out-Null; Write-Host "Animations on: $on"
           try { Set-DisplayResolution -Width 1600 -Height 900 -Force } catch { Write-Host "Keeping the runner's screen size" }
           $out = "${{ runner.temp }}\film"; New-Item -ItemType Directory -Force $out | Out-Null
           $p = Start-Process $env:EXE -ArgumentList "--tour", $out, "--root", "${{ runner.temp }}\root", "--data", "${{ runner.temp }}\data3" -PassThru

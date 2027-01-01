@@ -41,6 +41,7 @@ public static class Shots
         }
         catch (Exception e) { Places.Log("Tour: " + e); }
         File.WriteAllText(Path.Combine(folder, "end.ready"), "");
+        await Rest(4);   // stay on screen until the recording has stopped
         await main.Quit();
     }
 
